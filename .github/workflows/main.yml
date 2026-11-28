@@ -49,6 +49,11 @@ jobs:
           cp notebooks/_asset/nvidia/videos/*.mp4 notebooks/_build/html/_static/
           cp -r notebooks/_asset/fonts notebooks/_build/html/_static/
 
+      # Copy standalone pages from html/ and generate notes.html, an index of them
+      - name: Add standalone HTML pages and notes.html index
+        run: |
+          python publish_html_pages.py html notebooks/_build/html
+
       # Upload the book's HTML as an artifact
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

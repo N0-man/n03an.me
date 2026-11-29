@@ -1,0 +1,1073 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Distributed VLM Training · 80 H200 GPUs</title><style>
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#18232d;--muted:#536675;--line:#dbe2e7;--blue:#245fa8;--purple:#7352ad;--green:#18816b;--amber:#b57518;--nav:#172635;--navtext:#d7e2ea;--shade:#f6f8fa;--shadow:0 5px 18px #192b3610}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body.dark{--bg:#111a22;--paper:#18242e;--ink:#e7edf2;--muted:#a5b5c2;--line:#354755;--blue:#78b2f2;--purple:#b3a0ea;--green:#64d5b7;--amber:#e8b462;--shade:#202e39;--shadow:none}header{position:sticky;top:0;z-index:20;background:var(--nav);color:white;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;gap:12px;border-bottom:1px solid #465461}header b{font-size:14px;letter-spacing:.04em}header small{color:#b7c9d7;margin-left:12px}header button{background:#263b4e;border-color:#536c81;color:white}aside{position:fixed;top:58px;bottom:0;width:265px;padding:22px 14px;overflow:auto;background:var(--nav);color:var(--navtext)}aside a{display:block;padding:7px 12px;border-radius:6px;text-decoration:none;color:inherit;font-size:13px;line-height:1.35}aside a:hover,aside a.active{background:#2b4258;color:white}aside h4{font-size:11px;letter-spacing:.13em;margin:8px 12px 14px;color:#a7bbca}main{margin-left:265px;padding:32px clamp(18px,4vw,65px) 64px;max-width:1500px}body.hideNav aside{display:none}body.hideNav main{margin-left:auto;margin-right:auto}.hero{padding:26px 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:.15em;color:var(--green);font-weight:750}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.04em;margin:14px 0}.hero p{font-size:17px;color:var(--muted);max-width:850px}.tags{display:flex;gap:8px;flex-wrap:wrap}.tag{font-size:12px;background:var(--shade);border:1px solid var(--line);padding:4px 10px;border-radius:30px}section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px);margin-bottom:24px;scroll-margin-top:78px;box-shadow:var(--shadow)}h2{font-size:25px;line-height:1.2;margin:0 0 20px;letter-spacing:-.02em}h3{font-size:19px;line-height:1.35;margin:26px 0 8px}p{margin:10px 0 14px}small,.caption{font-size:12px;color:var(--muted);line-height:1.45}.caption{margin:8px 0 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--shade);font-weight:650}td:first-child{font-weight:500}pre{background:#14222e;color:#e6eef5;border:1px solid #314554;padding:17px;overflow:auto;border-radius:8px;font-size:13px;line-height:1.55}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.visual{border:1px solid var(--line);border-radius:10px;background:var(--shade);padding:18px;margin:18px 0;overflow:hidden}.visual h4{margin:0 0 12px;font-size:16px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.metrics>div{background:var(--paper);border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metrics small{display:block}.metrics strong{display:block;font-size:25px;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.flow>*{flex:1;min-width:115px}.tile{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:12px;text-align:center;font-weight:600}.tile small{font-weight:400}.blue{border-color:var(--blue)!important;background:color-mix(in srgb,var(--blue) 10%,var(--paper))!important}.purple{border-color:var(--purple)!important;background:color-mix(in srgb,var(--purple) 10%,var(--paper))!important}.green{border-color:var(--green)!important;background:color-mix(in srgb,var(--green) 10%,var(--paper))!important}.amber{border-color:var(--amber)!important;background:color-mix(in srgb,var(--amber) 10%,var(--paper))!important}.arrow{text-align:center;color:var(--muted);font-size:18px;padding:4px}.nodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.node{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:7px;min-width:0;text-align:center}.node b{display:block;font-size:12px}.gpuGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0}.gpu{height:22px;border-radius:3px;background:color-mix(in srgb,var(--blue) 22%,var(--paper));border:1px solid color-mix(in srgb,var(--blue) 60%,var(--paper));font-size:10px;text-align:center;line-height:20px;min-width:0}.gpu.purple{background:color-mix(in srgb,var(--purple) 25%,var(--paper))!important}.gpu.green{background:color-mix(in srgb,var(--green) 28%,var(--paper))!important}.gpu.amber{background:color-mix(in srgb,var(--amber) 28%,var(--paper))!important}.fabric{border:1px dashed var(--line);background:var(--paper);border-radius:6px;padding:8px;text-align:center;margin:9px 0;font-size:12px;color:var(--muted)}.fabric.active{border:2px solid var(--amber);color:var(--amber)}.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}.controls .push{flex:1}button,select{font:inherit;font-size:13px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 11px;cursor:pointer}button.primary{background:var(--blue);color:var(--paper);border-color:var(--blue);font-weight:650}button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled){filter:brightness(.93)}button.selected{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}.stageNote{padding:13px 15px;border-left:3px solid var(--blue);background:var(--paper);margin-top:13px;border-radius:0 6px 6px 0}.stageNote b{display:block}.stageNote p{margin:3px 0;font-size:14px}.stepdots{display:flex;gap:4px;margin:10px 0}.stepdots button{flex:1;min-width:0;height:7px;padding:0;border:none;background:var(--line);border-radius:2px}.stepdots button.done{background:var(--blue)}.stepdots button.current{background:var(--green)}.bar{display:flex;height:24px;border-radius:5px;overflow:hidden;background:var(--line);margin:8px 0}.bar span{display:block;height:100%}.barlabel{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:12px;font-weight:650;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--blue)}.tokenrow{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 14px}.token{border:1px solid var(--line);background:var(--paper);padding:6px 9px;border-radius:4px;font-size:12px}.token.target{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--paper))}.token.vision{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--paper))}.matrix{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:8px 0}.matrix span{border:1px solid var(--line);border-radius:3px;padding:6px;flex:1;text-align:center;font-size:11px;min-width:18px}.matrix span.on{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 24%,var(--paper))}.matrix span.off{opacity:.25}.gridline{display:grid;gap:4px;align-items:center;margin:4px 0}.cell{min-height:24px;border:1px dashed var(--line);border-radius:4px;background:var(--paper);text-align:center;line-height:24px;font-size:11px}.cell.on{border-style:solid;border-color:var(--blue);background:color-mix(in srgb,var(--blue) 18%,var(--paper))}.cell.train{border-style:solid;border-color:var(--purple);background:color-mix(in srgb,var(--purple) 18%,var(--paper))}.formula{font-family:ui-monospace,monospace;text-align:center;background:var(--shade);padding:12px;border-radius:6px;overflow-wrap:anywhere}.notice{font-size:13px;color:var(--amber);font-weight:600}.svgchart{width:100%;height:auto;max-height:280px}footer{color:var(--muted);font-size:12px;padding:12px 0}.progress{height:3px;position:fixed;left:0;top:55px;width:0;background:#64d5b7;z-index:30}@media(max-width:850px){aside{display:none;z-index:19;width:250px}main{margin-left:0;padding:16px}body.hideNav aside{display:block}header small{display:none}.nodes{grid-template-columns:repeat(2,minmax(0,1fr))}.visual{padding:12px}section{overflow-x:auto}}@media print{header,aside,.controls,.stepdots,.progress{display:none!important}main{margin:0;padding:0}section{box-shadow:none;break-inside:avoid;border:none}.visual{break-inside:avoid}body{background:white}}
+</style></head><body><header><div><button id="navBtn" aria-label="Toggle chapters">☰</button> <b>VLM TRAINING / FIELD GUIDE</b><small>First principles · 80 H200</small></div><div><button id="themeBtn">Dark mode</button></div></header><div class="progress" id="progress"></div><aside><h4>CHAPTERS / 17</h4><a href="#infra">01 · Infrastructure and model</a><a href="#memory">02 · Training memory</a><a href="#parallel">03 · Distributed training primitives</a><a href="#topology">04 · The 80-GPU device mesh</a><a href="#batch">05 · Batch size and gradient accumulation</a><a href="#pretrain">06 · Stage 1 — Multimodal pretraining</a><a href="#sft">07 · Stage 2 — Supervised fine-tuning</a><a href="#rl">08 · Stage 3 — RL fundamentals</a><a href="#allocation">09 · RL cluster allocation</a><a href="#grpo">10 · One complete GRPO iteration</a><a href="#refit">11 · Training-to-inference weight synchronization</a><a href="#algorithms">12 · PPO, GRPO and DPO</a><a href="#stack">13 · Frameworks and example RL recipe</a><a href="#profile">14 · Profile and optimize the allocation</a><a href="#production">15 · Production training requirements</a><a href="#summary">16 · End-to-end recipe</a><a href="#learn">17 · Learning path and primary references</a></aside><main><div class="hero"><div class="eyebrow">DISTRIBUTED SYSTEMS · INTERACTIVE STUDY GUIDE</div><h1>Training a large VLM<br>across 80 H200 GPUs</h1><p>From data and tensor parallelism to full-model pretraining, supervised fine-tuning and closed-loop reinforcement learning. Explore the execution, change the topology, and inspect the cost of each design decision.</p><div class="tags"><span class="tag">10 nodes × 8 GPUs</span><span class="tag">70B dense VLM</span><span class="tag">PyTorch · Megatron · NeMo</span><span class="tag">vLLM · SGLang</span><span class="tag">Offline interactive</span></div></div><section id="infra"><h2>01 · Infrastructure and model</h2><p>The best way to understand distributed training is to separate <strong>model capacity</strong>, <strong>training throughput</strong>, and <strong>training orchestration</strong>. We use one consistent hypothetical 70B vision-language model (VLM) across pretraining, SFT and online reinforcement learning.</p>
+<h3>Physical infrastructure</h3>
+<p>Ten HGX H200 nodes, eight H200 SXM GPUs per node. NVLink/NVSwitch within each node; InfiniBand with GPUDirect RDMA across nodes. Assume eight NDR 400 Gb/s compute NICs per node and a non-blocking fabric. Actual effective bandwidth depends on topology and collective algorithms.</p>
+<div id="cluster" class="visual"></div>
+<div class="metrics"><div><small>GPUs</small><strong>80</strong></div><div><small>Aggregate HBM</small><strong>11.28 TB</strong></div><div><small>HBM per node</small><strong>1,128 GB</strong></div><div><small>Dense BF16 peak</small><strong>79.1 PFLOPS</strong></div></div>
+
+<table>
+<thead>
+<tr>
+  <th>Resource</th>
+  <th style="text-align:right">H200 SXM assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>GPU memory</td>
+  <td style="text-align:right">141 GB HBM3e</td>
+</tr>
+<tr>
+  <td>HBM bandwidth</td>
+  <td style="text-align:right">4.8 TB/s</td>
+</tr>
+<tr>
+  <td>BF16 tensor compute (dense)</td>
+  <td style="text-align:right">~989 TFLOPS</td>
+</tr>
+<tr>
+  <td>NVLink</td>
+  <td style="text-align:right">900 GB/s aggregate bidirectional</td>
+</tr>
+<tr>
+  <td>NDR InfiniBand NIC</td>
+  <td style="text-align:right">400 Gb/s = 50 GB/s raw per direction</td>
+</tr>
+</tbody>
+</table>
+<div id="bandwidth" class="visual"></div>
+
+<p><strong>11.28 TB is not a single memory space.</strong> Every GPU has its own HBM. We want frequent latency-sensitive tensor exchanges inside NVLink-connected nodes and less frequent or overlapped communication across InfiniBand. The bandwidth numbers are not directly equivalent (aggregate versus per-direction); multiple NICs can operate concurrently.</p>
+<h3>Hypothetical VLM architecture</h3>
+<div class="visual"><div class="flow"><div class="tile green">Image / video<br><small>Vision encoder ~1B</small></div><div class="tile blue">Text<br><small>Token embeddings</small></div></div><div class="arrow">↓</div><div class="flow"><div class="tile green">Projector / connector</div><div class="tile blue">Text embeddings</div></div><div class="arrow">↓</div><div class="tile">Combined visual + text token sequence</div><div class="arrow">↓</div><div class="tile purple">Language decoder ~69B · 80 transformer layers</div><div class="arrow">↓</div><div class="tile">Next-token probabilities</div></div>
+
+<table>
+<thead>
+<tr>
+  <th>Model property</th>
+  <th style="text-align:right">Assumption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Total parameters</td>
+  <td style="text-align:right">~70B dense</td>
+</tr>
+<tr>
+  <td>Vision encoder</td>
+  <td style="text-align:right">~1B</td>
+</tr>
+<tr>
+  <td>Decoder</td>
+  <td style="text-align:right">~69B</td>
+</tr>
+<tr>
+  <td>Transformer layers</td>
+  <td style="text-align:right">80</td>
+</tr>
+<tr>
+  <td>Hidden dimension</td>
+  <td style="text-align:right">8,192</td>
+</tr>
+<tr>
+  <td>Query heads / KV heads</td>
+  <td style="text-align:right">64 / 8 (GQA)</td>
+</tr>
+<tr>
+  <td>Initial sequence length</td>
+  <td style="text-align:right">4,096</td>
+</tr>
+<tr>
+  <td>Long context</td>
+  <td style="text-align:right">16K–32K</td>
+</tr>
+<tr>
+  <td>Precision / optimizer</td>
+  <td style="text-align:right">BF16 / AdamW</td>
+</tr>
+</tbody>
+</table>
+<p>We assume all parameters are trainable initially. These are rounded architecture assumptions, not a released model specification.</p>
+</section><section id="memory"><h2>02 · Training memory</h2><p>Inference needs approximately 70B × 2 bytes = <strong>140 GB</strong> of BF16 weights. Training maintains far more state. A conventional mixed-precision AdamW accounting model is 16 bytes per parameter (18 if accumulating FP32 rather than BF16 gradients).</p>
+<div id="memstack" class="visual"></div>
+
+<table>
+<thead>
+<tr>
+  <th>State</th>
+  <th style="text-align:right">Bytes/parameter</th>
+  <th style="text-align:right">70B model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>BF16 weights</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">140 GB</td>
+</tr>
+<tr>
+  <td>BF16 gradients</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">140 GB</td>
+</tr>
+<tr>
+  <td>FP32 master weights</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">280 GB</td>
+</tr>
+<tr>
+  <td>Adam first moment</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">280 GB</td>
+</tr>
+<tr>
+  <td>Adam second moment</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">280 GB</td>
+</tr>
+<tr>
+  <td>Total</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">1,120 GB</td>
+</tr>
+</tbody>
+</table>
+<p>Additional HBM is needed for activations (saved intermediate outputs), temporary computation buffers, communications, the vision encoder and CUDA/runtime overhead. One 8-GPU node has 1,128 GB, so even perfectly partitioning 1,120 GB of state leaves practically no working room. We must distribute both model states and computation. Activation checkpointing trades extra forward recomputation for fewer stored activations. FlashAttention avoids materializing large attention matrices in HBM.</p>
+</section><section id="parallel"><h2>03 · Distributed training primitives</h2><table>
+<thead>
+<tr>
+  <th>Technique</th>
+  <th>What is distributed?</th>
+  <th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Data parallelism (DP)</td>
+  <td>Training samples</td>
+  <td>More independent samples</td>
+</tr>
+<tr>
+  <td>Tensor parallelism (TP)</td>
+  <td>Matrix operations within a layer</td>
+  <td>Distribute computation and weights</td>
+</tr>
+<tr>
+  <td>Pipeline parallelism (PP)</td>
+  <td>Model layers</td>
+  <td>Split model depth</td>
+</tr>
+<tr>
+  <td>FSDP / ZeRO-3</td>
+  <td>Persistent weights, gradients and optimizer states</td>
+  <td>Reduce state redundancy</td>
+</tr>
+<tr>
+  <td>Context parallelism (CP)</td>
+  <td>Sequence / context</td>
+  <td>Longer contexts</td>
+</tr>
+<tr>
+  <td>Expert parallelism (EP)</td>
+  <td>MoE experts</td>
+  <td>Distribute sparse models</td>
+</tr>
+</tbody>
+</table>
+<p>These techniques compose. EP=1 for our dense VLM.</p>
+<h3>Data parallelism (DP)</h3>
+<p>Each rank holds the same model and processes different training samples. In the four-rank example each GPU receives two samples; the global batch is eight. The average gradient (assuming equally weighted local batches) is g = (g₀ + g₁ + g₂ + g₃)/4. Each optimizer updates identical weights using the same gradient. This is not four independently trained models periodically averaged together.</p>
+<div id="dpSim" class="visual"></div>
+Ordinary DDP=80 cannot fit our full training model because every GPU would require approximately 1.12 TB. We need model/state sharding.
+
+<h3>Tensor parallelism (TP)</h3>
+<p>Consider Y = XW, where X is [4096,8192] and W is [8192,32768]. W contains ~268M parameters. Column-parallel TP=8 splits W into eight [8192,4096] matrices. Each rank calculates Yᵢ=XWᵢ, and the logical output is [Y₀ … Y₇]. Row-parallel layers instead sum partial outputs. Megatron composes the two so it need not gather every intermediate tensor. The 64 query heads and 8 KV heads can be partitioned into 8 query heads and 1 KV head per TP rank.</p>
+<div id="tpSim" class="visual"></div>
+All eight GPUs process **the same logical samples**, executing different portions of computation. Collectives (all-reduce, reduce-scatter, all-gather) can occur multiple times per layer. This favors NVLink over cross-node InfiniBand for TP.
+
+<h3>Pipeline parallelism (PP)</h3>
+<p>With TP8 × PP2, one model replica spans two nodes. Stage 0 might host decoder layers 1–40 and stage 1 layers 41–80. The actual partition must balance the vision encoder, projector, embeddings and output head. Forward activations travel to the next stage; activation gradients flow back. Layer weights stay on their assigned stages.</p>
+<div id="pipeSim" class="visual"></div>
+Microbatches fill the pipeline to reduce idle bubbles. Training commonly uses 1F1B (one forward, one backward) schedules; the visual here isolates forward pipelining for clarity. Actual bubbles depend on forward/backward durations, interleaving and stage balance.
+
+<h3>Fully sharded data parallelism (FSDP)</h3>
+<p>FSDP permanently stores different weight shards on each GPU. Before a layer executes, it temporarily all-gathers the layer's weights. Every GPU computes that layer on its own independent samples. With reshard-after-forward, the full layer is freed, then reconstructed for backward. Reduce-scatter aggregates gradient shards for local optimizer updates. Prefetching overlaps communication and computation.</p>
+<div id="fsdpSim" class="visual"></div>
+
+<h3>DeepSpeed ZeRO</h3>
+<div id="zeroViz" class="visual"></div>
+
+<table>
+<thead>
+<tr>
+  <th>Strategy (80 DP ranks)</th>
+  <th style="text-align:right">Illustrative persistent GB/GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>DDP</td>
+  <td style="text-align:right">1,120</td>
+</tr>
+<tr>
+  <td>ZeRO-1 (optimizer states sharded)</td>
+  <td style="text-align:right">290.5</td>
+</tr>
+<tr>
+  <td>ZeRO-2 (+ gradients sharded)</td>
+  <td style="text-align:right">152.25</td>
+</tr>
+<tr>
+  <td>ZeRO-3 (+ weights sharded)</td>
+  <td style="text-align:right">14</td>
+</tr>
+<tr>
+  <td>FSDP full sharding</td>
+  <td style="text-align:right">~14</td>
+</tr>
+</tbody>
+</table>
+<p>These numbers exclude transient gathered parameters and activation/communication buffers and assume the 16-byte state model. With full resharding, FSDP80 may logically exchange two BF16 parameter sets plus one gradient set (~420 GB per rank per microbatch, before accounting for local shards and topology). This communication can be costly across nodes. FSDP and ZeRO-3 are alternative implementations of a similar concept.</p>
+<p>Hybrid sharded data parallelism (HSDP) shards within a node and replicates shards across nodes. All-gathers stay local, and corresponding gradient shards synchronize over InfiniBand. Eight-way sharding alone needs ~140 GB/GPU for our model, so it needs additional model parallelism, sharding, optimizer changes or offloading.</p>
+<div id="hsdpViz" class="visual"></div>
+
+<h3>Context parallelism (CP)</h3>
+<p>A 32K multimodal sequence can be split across four CP ranks with 8K tokens each. Each rank holds local Q/K/V and exchanges relevant K/V information for global attention (e.g. a ring exchange). CP reduces activation memory per GPU but does not eliminate global attention computation. TP splits features; Megatron sequence parallelism distributes some activations across the TP group; CP is an additional dimension that partitions context including attention work.</p>
+<div id="cpSim" class="visual"></div>
+
+</section><section id="topology"><h2>04 · The 80-GPU device mesh</h2><p>Launch one process per GPU: 10 nodes × 8 ranks = world size 80. Global ranks 0–79, local ranks 0–7. On each allocated node:</p>
+<pre><code class="language-bash">torchrun --nnodes=10 --nproc-per-node=8 \
+  --node-rank=$NODE_RANK --master-addr=$MASTER_ADDR \
+  --master-port=29500 train.py
+</code></pre>
+<pre><code class="language-python">import os, torch
+import torch.distributed as dist
+local_rank = int(os.environ['LOCAL_RANK'])
+torch.cuda.set_device(local_rank)
+dist.init_process_group(backend='nccl')
+rank = dist.get_rank()
+world_size = dist.get_world_size()
+</code></pre>
+<p>NCCL performs collective operations using NVLink/NVSwitch and RDMA over InfiniBand when configured properly. We create subgroups so not every operation involves all 80 GPUs.</p>
+<h3>Recipe A · TP8 × DP10 (baseline)</h3>
+<p>One node per model replica. Ten TP groups of eight ranks; eight DP communication groups of ten ranks. Corresponding ranks across nodes own the same parameter partition. Inspect the two groupings below.</p>
+<div id="meshViz" class="visual"></div>
+
+<p>8.75B parameters per GPU after TP8. Without optimizer sharding, 8.75B × 16 = 140 GB (or 157.5 GB with FP32 gradients). Megatron's distributed optimizer with BF16 parameters and FP32 gradients uses approximately 6 + 12/DP bytes per model-partition parameter. At DP10, that is 63 GB/GPU.</p>
+<table>
+<thead>
+<tr>
+  <th>State</th>
+  <th style="text-align:right">GB/GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>BF16 model partition</td>
+  <td style="text-align:right">17.5</td>
+</tr>
+<tr>
+  <td>FP32 gradients</td>
+  <td style="text-align:right">35</td>
+</tr>
+<tr>
+  <td>Sharded FP32 master weights</td>
+  <td style="text-align:right">3.5</td>
+</tr>
+<tr>
+  <td>Sharded first moment</td>
+  <td style="text-align:right">3.5</td>
+</tr>
+<tr>
+  <td>Sharded second moment</td>
+  <td style="text-align:right">3.5</td>
+</tr>
+<tr>
+  <td>Persistent total</td>
+  <td style="text-align:right">63</td>
+</tr>
+<tr>
+  <td>Remaining nominal HBM</td>
+  <td style="text-align:right">78</td>
+</tr>
+</tbody>
+</table>
+<h3>Recipe B · TP8 × PP2 × DP5</h3>
+<p>Five replicas, each spanning two nodes. Average persistent state: (70B/16) × (6+12/5) = <strong>36.75 GB/GPU</strong>. More activation headroom, but only five independent data replicas and a pipeline bubble.</p>
+<h3>Recipe C · TP4 × CP2 × DP10</h3>
+<p>Each node contains two context partitions of four TP ranks. Context traffic stays local. CP partitions sequences, not weights, so reducing TP8 to TP4 doubles weight storage. This can be tight; TP4 × CP2 × PP2 × DP5 is a candidate for long context. Megatron may shard optimizer states over a combined DP/CP group; verify the exact implementation and memory budget.</p>
+<table>
+<thead>
+<tr>
+  <th>Recipe</th>
+  <th style="text-align:right">GPUs / model replica</th>
+  <th style="text-align:right">DP</th>
+  <th>Benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>TP8 × DP10</td>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">10</td>
+  <td>Initial benchmark</td>
+</tr>
+<tr>
+  <td>TP8 × PP2 × DP5</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">5</td>
+  <td>Lower state memory</td>
+</tr>
+<tr>
+  <td>TP4 × CP2 × DP10</td>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">10</td>
+  <td>Split long context</td>
+</tr>
+<tr>
+  <td>TP4 × CP2 × PP2 × DP5</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">5</td>
+  <td>Long context + model depth</td>
+</tr>
+<tr>
+  <td>FSDP80</td>
+  <td style="text-align:right">80-rank shard group</td>
+  <td style="text-align:right">80</td>
+  <td>Each rank processes independent samples</td>
+</tr>
+</tbody>
+</table>
+<p>Theoretical averages do not guarantee actual fit: the vision encoder, embeddings and output layer may partition unevenly.</p>
+</section><section id="batch"><h2>05 · Batch size and gradient accumulation</h2><p><strong>Global batch = microbatch × DP × accumulation steps.</strong> TP, PP and CP ranks collaborate on the same data; they do not multiply the number of independent samples.</p>
+<div id="batchCalc" class="visual"></div>
+Baseline: TP8, DP10, microbatch=2, accumulation=16. Each node processes two sequences in each wave. Ten nodes process 20 distinct sequences per wave, and 16 waves produce **320 sequences** or **1,310,720 token positions** at 4,096 tokens. Every node handles 32 sequences per optimizer step. Each of the eight TP ranks in a node collaborates on those same sequences.
+<div id="accumSim" class="visual"></div>
+Gradient accumulation does not keep the activations for all 320 sequences. Execute forward/backward for one microbatch, accumulate gradients, free activations, repeat without updating weights, then synchronize and update. For equal-size, equally weighted local batches, this approximates one combined batch. For variable lengths and loss masks, normalize across valid targets or samples as intended. Megatron can overlap or defer much of DP synchronization; FSDP may reduce-scatter more frequently to avoid large unsharded gradient buffers. Communication frequency is distinct from optimizer update frequency.
+
+</section><section id="pretrain"><h2>06 · Stage 1 — Multimodal pretraining</h2><h3>What we are training</h3>
+<p>From-scratch multimodal pretraining learns vision and language jointly at great cost. Continued multimodal pretraining begins with a pretrained LLM and vision encoder. For 80 H200s, the latter is more practical. An illustrative curriculum:</p>
+<div class="visual"><div class="tile green">1A · Alignment: train projector; optionally freeze encoder and decoder</div><div class="arrow">↓</div><div class="tile purple">1B · Continued pretraining: unfreeze decoder and optionally vision encoder; mix text, image, document and video data</div><div class="arrow">↓</div><div class="tile blue">1C · Long context: increase visual resolution, frame count and context length</div><div class="arrow">↓</div><div class="tile">Base VLM checkpoint</div></div>
+
+<h3>Next-token prediction</h3>
+<p>An image of a red car is encoded and projected into the decoder's hidden dimension. Visual embeddings condition prediction of the caption. Teacher forcing supplies correct preceding tokens, allowing prediction at many positions in parallel using causal attention. For a caption objective, loss applies to caption text, not continuous visual embeddings.</p>
+<div id="lossViz" class="visual"></div>
+<p class="formula">L = − (1/N) Σ<sub>t ∈ targets</sub> log p<sub>θ</sub>(x<sub>t</sub> | x<sub>&lt;t</sub>, V)</p>
+No autoregressive generation is needed in the normal pretraining loop; vLLM and SGLang are not required.
+
+<h3>One optimizer update across all 80 GPUs</h3>
+<div id="preSim" class="visual"></div>
+
+<h3>Communication and computation</h3>
+<p>One hidden activation [1,4096,8192] in BF16 is ~67.1 MB (double for microbatch 2). TP exchanges tensors multiple times per layer; with 80 layers and 16 microbatches, these exchanges are frequent. DP communication for each 8.75B parameter partition involves 35 GB FP32 gradients and 17.5 GB BF16 weights. A ring approximation over DP10 gives reduce-scatter sent volume 35 × 9/10 = 31.5 GB and all-gather 17.5 × 9/10 = 15.75 GB, or 47.25 GB sent per rank per synchronization cycle, plus receive traffic. Actual precision, collective algorithms and overlap change measured performance.</p>
+<h3>Training duration</h3>
+<p>Dense decoder training compute approximation C ≈ 6ND, where N is active parameters and D is token positions. This omits attention overhead, vision encoding and recomputation. 1.31M tokens at 70B parameters require ~5.5×10¹⁷ FLOPs/update. At 35% effective utilization of 79.1 PFLOPS peak, useful compute is ~27.7 PFLOPS.</p>
+<div id="timeCalc" class="visual"></div>
+At 35% utilization: 10B tokens ~1.8 days; 100B ~17.6 days; 1T ~176 days; 2T ~351 days. These are model-based estimates, not measured VLM performance. This cluster is substantial for continued pretraining but modest for trillion-token training from scratch.
+
+<h3>Software stack and illustrative configuration</h3>
+<p>NeMo Megatron Bridge provides model/data/checkpoint recipes; Megatron Core provides TP, PP, CP, SP, distributed optimizer and schedules; PyTorch supplies autograd/tensors; Transformer Engine/CUDA optimize kernels; NCCL handles collectives.</p>
+<pre><code class="language-yaml"># Conceptual configuration, not directly runnable NeMo YAML
+model:
+  num_layers: 80
+  hidden_size: 8192
+  num_attention_heads: 64
+  num_query_groups: 8
+  seq_length: 4096
+parallelism:
+  tensor_model_parallel_size: 8
+  pipeline_model_parallel_size: 1
+  context_parallel_size: 1
+  sequence_parallel: true
+training:
+  micro_batch_size: 2
+  global_batch_size: 320
+  precision: bf16
+  activation_checkpointing: true
+optimizer:
+  name: adamw
+  use_distributed_optimizer: true
+  overlap_grad_reduce: true
+  overlap_param_gather: true
+data:
+  modality: multimodal
+  shuffle: true
+</code></pre>
+<pre><code class="language-bash">--tensor-model-parallel-size 8
+--pipeline-model-parallel-size 1
+--context-parallel-size 1
+--sequence-parallel
+--micro-batch-size 2
+--global-batch-size 320
+--bf16
+--use-distributed-optimizer
+--overlap-grad-reduce
+--overlap-param-gather
+</code></pre>
+<p>Megatron derives accumulation from global batch and parallelism. A text-only pretraining entry point cannot be applied unchanged to an arbitrary VLM.</p>
+</section><section id="sft"><h2>07 · Stage 2 — Supervised fine-tuning</h2><p>SFT changes what the model learns, which tokens contribute to loss and potentially which weights are updated, not the fundamental forward/backward/optimizer mechanics. A curated instruction-answer pair replaces an ordinary caption. Mask system, user and visual input positions; directly supervise assistant response positions. Prompt tokens still require computation and may carry gradients through trainable layers.</p>
+<div id="sftLoss" class="visual"></div>
+
+<h3>Full fine-tuning versus parameter-efficient training</h3>
+<div id="freezeViz" class="visual"></div>
+
+<table>
+<thead>
+<tr>
+  <th>Approach</th>
+  <th>Weights stored</th>
+  <th>Gradient and optimizer states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Full SFT</td>
+  <td>Entire model</td>
+  <td>Entire trainable model</td>
+</tr>
+<tr>
+  <td>Frozen vision</td>
+  <td>Entire model</td>
+  <td>Decoder and projector</td>
+</tr>
+<tr>
+  <td>LoRA</td>
+  <td>Base + adapters</td>
+  <td>Adapters and explicitly trainable modules</td>
+</tr>
+<tr>
+  <td>QLoRA</td>
+  <td>Quantized base + adapters</td>
+  <td>Trainable adapters</td>
+</tr>
+</tbody>
+</table>
+<p>LoRA learns W_effective = W_frozen + BA (orientation depends on convention). For the 8192 × 32768 matrix, rank 64 adds 64(8192+32768) = 2.62M parameters instead of 268.4M, about 0.98%. Base weights still participate in forward and activation-gradient computation.</p>
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th style="text-align:right">Pretraining</th>
+  <th style="text-align:right">Full SFT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>GPUs</td>
+  <td style="text-align:right">80</td>
+  <td style="text-align:right">80</td>
+</tr>
+<tr>
+  <td>TP / DP / PP</td>
+  <td style="text-align:right">8 / 10 / 1</td>
+  <td style="text-align:right">8 / 10 / 1</td>
+</tr>
+<tr>
+  <td>Microbatch</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">1</td>
+</tr>
+<tr>
+  <td>Accumulation</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">16</td>
+</tr>
+<tr>
+  <td>Global batch</td>
+  <td style="text-align:right">320</td>
+  <td style="text-align:right">160</td>
+</tr>
+<tr>
+  <td>Sequence length</td>
+  <td style="text-align:right">4096</td>
+  <td style="text-align:right">Up to 4096</td>
+</tr>
+<tr>
+  <td>Illustrative learning rate</td>
+  <td style="text-align:right">1e-4</td>
+  <td style="text-align:right">1e-5</td>
+</tr>
+<tr>
+  <td>Objective</td>
+  <td style="text-align:right">Next-token</td>
+  <td style="text-align:right">Assistant-only loss</td>
+</tr>
+</tbody>
+</table>
+<p>SFT datasets are smaller; maximizing batch size can produce too few optimizer updates. With 160 × 4096 = 655,360 positions and 25% assistant tokens, only 163,840 positions are directly supervised. Track processed tokens/sec and supervised tokens/sec separately.</p>
+<div id="imbalance" class="visual"></div>
+Variable visual token counts and image/video encoding costs create stragglers even when every data rank has one sample. Use token-budget dynamic batching, length bucketing, multimodal packing where supported, resolution/frame limits and cost-aware sampling. Normalize loss by valid targets globally.
+
+<h3>Alternative: PyTorch FSDP2</h3>
+<p>FSDP80 processes different samples on 80 ranks. With microbatch=1, accumulation=2 we get the same global batch of 160, but a different communication pattern. Meta-device or distributed checkpoint initialization avoids allocating the entire model on one GPU first.</p>
+<pre><code class="language-python">from torch.distributed.device_mesh import init_device_mesh
+from torch.distributed.fsdp import fully_shard
+mesh = init_device_mesh('cuda', (80,))
+model = build_vlm()  # conceptual sharded/meta initialization
+for layer in model.decoder.layers:
+    fully_shard(layer, mesh=mesh, reshard_after_forward=True)
+# Shard vision blocks and remaining model appropriately.
+fully_shard(model, mesh=mesh)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-5)
+</code></pre>
+<h3>Alternative: DeepSpeed ZeRO-3</h3>
+<pre><code class="language-json">{
+  &quot;train_batch_size&quot;: 160,
+  &quot;train_micro_batch_size_per_gpu&quot;: 1,
+  &quot;gradient_accumulation_steps&quot;: 2,
+  &quot;bf16&quot;: {&quot;enabled&quot;: true},
+  &quot;zero_optimization&quot;: {
+    &quot;stage&quot;: 3,
+    &quot;overlap_comm&quot;: true,
+    &quot;contiguous_gradients&quot;: true
+  }
+}
+</code></pre>
+<p>This assumes pure DP80. DeepSpeed also supports CPU/NVMe offload. Keep active training in HBM if possible. FSDP and ZeRO-3 are normally alternatives for the same parameters; Megatron may already be an efficient choice, so SFT need not change backends.</p>
+</section><section id="rl"><h2>08 · Stage 3 — RL fundamentals</h2><p>Pretraining and SFT use known target sequences. Online RL must generate its own answers, evaluate them, then update the policy. The system becomes a feedback loop with an inference workload inside training.</p>
+<div class="visual"><div class="flow"><div class="tile">Prompt dataset</div><div class="tile blue">Rollout engine<br><small>Generate responses</small></div><div class="tile amber">Reward / verifier</div><div class="tile purple">Policy trainer</div></div><div class="arrow">↖ Updated weights return to rollout engine</div></div>
+
+<table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>Role</th>
+  <th>Trainable?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Actor/policy</td>
+  <td>VLM being improved</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>Rollout engine</td>
+  <td>Generates with actor version</td>
+  <td>No backward pass</td>
+</tr>
+<tr>
+  <td>Reward model / verifier</td>
+  <td>Scores generated answers</td>
+  <td>Usually frozen / external</td>
+</tr>
+<tr>
+  <td>Reference policy</td>
+  <td>Constrains drift</td>
+  <td>Frozen</td>
+</tr>
+<tr>
+  <td>Critic/value model (PPO)</td>
+  <td>Estimates expected future reward</td>
+  <td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>GRPO (Group Relative Policy Optimization) avoids training a separate critic by comparing multiple sampled responses for the same prompt. Suppose the ground truth vehicle count is 12. Four responses say 10, 12, 12 and 14, yielding rewards [0,1,1,0]. Population mean=.5 and standard deviation=.5; relative advantages are [−1,+1,+1,−1]. Reward functions need not be differentiable: object counts, OCR, spatial relations, bounding box IoU, format or environment outcomes are examples.</p>
+<p class="formula">Aᵢ = (rᵢ − μ) / (σ + ε)</p>
+<div id="rewardCalc" class="visual"></div>
+Equal rewards yield zero relative advantage under this formulation. Prompt difficulty and sampling diversity matter.
+
+<h3>Why vLLM / SGLang?</h3>
+<p>During rollout, prefill builds a KV cache; decode samples a token, updates the cache and repeats. Continuous batching and paged/prefix-aware KV management improve throughput. Multiple responses for the same prompt can share its prefix when supported, including compatible multimodal caching. Generated suffixes remain independent. Neither engine performs actor backpropagation.</p>
+<div id="rollGen" class="visual"></div>
+
+</section><section id="allocation"><h2>09 · RL cluster allocation</h2><h3>Pattern A · Disaggregated synchronous training and generation</h3>
+<p>Allocate six nodes (48 GPUs) to Megatron TP8 × DP6. Distributed AdamW persistent memory: (70B/8) × (6+12/6) = <strong>70 GB/GPU</strong>. Four nodes (32 GPUs) host two TP4 inference engines each, for eight independent replicas. BF16 weight memory ~35 GB/GPU. No backward gradients or Adam states in rollout workers. Training TP and serving TP need not match.</p>
+<div id="allocCalc" class="visual"></div>
+
+<h3>KV cache memory in the rollout pool</h3>
+<p>80 layers, 8 KV heads, head dimension 128, BF16: 2 × 80 × 8 × 128 × 2 = 327,680 bytes/token across the model. At TP4, 81,920 bytes per token per GPU. A 4096-token active sequence costs ~0.336 GB/GPU. Use this calculator to explore memory pressure. It excludes prefix sharing, inference activations, image processing, CUDA graphs and runtime overhead.</p>
+<div id="kvCalc" class="visual"></div>
+
+<h3>Pattern B · Colocated training and inference</h3>
+<p>All 80 GPUs alternate rollout generation and actor updates. During generation, training-only optimizer states/buffers may be offloaded or otherwise managed. Release KV caches and inference buffers before training. This avoids idle dedicated pools, but introduces memory transitions, resharding and refit overhead. NeMo RL and verl support compatible colocated configurations.</p>
+<h3>Pattern C · Asynchronous disaggregated RL</h3>
+<p>Rollouts and training overlap. The generation policy may be version 100 while the learner has reached version 104. Stale policy samples introduce off-policy effects, requiring bounded lag, queue depth control, weight refresh and appropriate importance-sampling correction. Establish correct synchronous baseline before asynchronous training.</p>
+<div id="timelineViz" class="visual"></div>
+
+</section><section id="grpo"><h2>10 · One complete GRPO iteration</h2><p>Assume 120 prompts, eight responses each, 256 average completion tokens and 2048 prompt positions. That is 960 trajectories, 245,760 new generated tokens, and 2,211,840 positions in a full policy training pass before reference/old-policy scoring, packing and other optimizations.</p>
+<div id="rlSim" class="visual"></div>
+
+<h3>The handoff record</h3>
+<pre><code class="language-python">{
+  'prompt_id': 42,
+  'image': image_reference,
+  'prompt_token_ids': [...],
+  'response_token_ids': [...],
+  'response_mask': [...],
+  'old_policy_logprobs': [...],
+  'reward': 1.0,
+  'advantage': 0.93,
+  'policy_version': 0
+}
+</code></pre>
+<p>The training backend recomputes activations with teacher forcing. Inference KV caches are not normally transferred to the trainer. Preserve image/video preprocessing metadata and policy-version consistency. The recorded behavior-policy probabilities must match the sampling distribution used, or be corrected for mismatch. Reference log probabilities are needed if using reference KL.</p>
+<h3>How the policy learns</h3>
+<p class="formula">rₜ(θ) = π<sub>θ</sub>(yₜ | x,y<sub>&lt;t</sub>) / π<sub>old</sub>(yₜ | x,y<sub>&lt;t</sub>)</p>
+If old probability=.20 and current=.24, ratio=1.2. Positive advantage encourages sampled token probabilities to increase, negative advantage encourages decreases. GRPO generally uses a clipped objective and optionally reference KL regularization.
+<p class="formula">L = − Eₜ[min(rₜAₜ, clip(rₜ,1−ε,1+ε)Aₜ) − β D<sub>KL</sub>]</p>
+<div id="clipCalc" class="visual"></div>
+The precise normalization and KL estimator vary by implementation. Gradients flow through policy log probabilities, not through external rewards.
+
+<h3>RL training batch size</h3>
+<p>48 training GPUs = TP8 × DP6. If microbatch=2, one update over 960 trajectories requires 80 accumulation steps. Alternatively, four global batches of 240 require 20 accumulation steps each. After update one, the current policy differs from the behavior policy; multiple optimization updates over collected rollouts are not statistically identical to one update.</p>
+<div id="rlBatch" class="visual"></div>
+
+</section><section id="refit"><h2>11 · Training-to-inference weight synchronization</h2><p>Training TP8 and serving TP4 may store the same weights in different layouts. A simple column-parallel tensor can be reconstructed in pairs; actual conversion may involve QKV fusion, gate/up projection, vocabulary partitioning, padding and model-specific transformations.</p>
+<div id="refitSim" class="visual"></div>
+The BF16 model is ~140 GB. Eight inference replicas require 1.12 TB of logical weight installation per full refresh, not necessarily 1.12 TB over a single NIC. Transfer can be parallelized or streamed. Compatible refit backends use NCCL or colocated CUDA IPC, depending on framework support. Invalidate/version KV caches whenever weights change. Refit latency can materially affect RL throughput.
+
+</section><section id="algorithms"><h2>12 · PPO, GRPO and DPO</h2><table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>SFT</th>
+  <th>Offline DPO</th>
+  <th>PPO</th>
+  <th>GRPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Trainable actor</td>
+  <td>Yes</td>
+  <td>Yes</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>Online rollout generation</td>
+  <td>No</td>
+  <td>No</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>Reward model / verifier</td>
+  <td>No</td>
+  <td>Not needed in loop</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>Trainable critic</td>
+  <td>No</td>
+  <td>No</td>
+  <td>Yes</td>
+  <td>No</td>
+</tr>
+<tr>
+  <td>Frozen reference</td>
+  <td>No</td>
+  <td>Usually / precomputed</td>
+  <td>Often</td>
+  <td>Optional</td>
+</tr>
+<tr>
+  <td>vLLM / SGLang</td>
+  <td>No</td>
+  <td>Not required</td>
+  <td>Useful</td>
+  <td>Useful</td>
+</tr>
+<tr>
+  <td>Frequent refit</td>
+  <td>No</td>
+  <td>No</td>
+  <td>Yes</td>
+  <td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>PPO adds a learned critic, increasing training state and compute. GRPO removes it but requires multiple sampled responses. DPO trains on pre-existing preference pairs, often with reference log-probability calculations, and resembles offline SFT infrastructure. For reliable verifiable visual tasks, SFT followed by GRPO is a useful first online RL candidate.</p>
+</section><section id="stack"><h2>13 · Frameworks and example RL recipe</h2><div class="visual"><div class="flow"><div class="tile purple">NeMo Megatron Bridge<br><small>Pretraining / SFT orchestration</small></div><div class="tile purple">NeMo RL / verl<br><small>RL orchestration</small></div></div><div class="arrow">↓</div><div class="flow"><div class="tile purple">Training backends<br>Megatron Core · FSDP2 · DeepSpeed</div><div class="tile blue">Generation backends<br>vLLM · SGLang</div></div><div class="arrow">↓</div><div class="tile">PyTorch · CUDA · Triton · Transformer Engine</div><div class="arrow">↓</div><div class="tile">NCCL · NVLink · InfiniBand · 80 H200s</div></div>
+
+<table>
+<thead>
+<tr>
+  <th>Framework</th>
+  <th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>PyTorch</td>
+  <td>Tensors, autograd and distributed primitives</td>
+</tr>
+<tr>
+  <td>DDP</td>
+  <td>Replicated-model data parallelism</td>
+</tr>
+<tr>
+  <td>FSDP2</td>
+  <td>Fully sharded model states</td>
+</tr>
+<tr>
+  <td>DeepSpeed</td>
+  <td>ZeRO, state and offload optimizations</td>
+</tr>
+<tr>
+  <td>Megatron Core</td>
+  <td>TP/PP/CP/SP and distributed optimizer</td>
+</tr>
+<tr>
+  <td>Megatron-LM</td>
+  <td>Reference training applications</td>
+</tr>
+<tr>
+  <td>NeMo Megatron Bridge</td>
+  <td>Model recipes and checkpoint conversion</td>
+</tr>
+<tr>
+  <td>NeMo RL / verl</td>
+  <td>RL algorithms and rollout/refit orchestration</td>
+</tr>
+<tr>
+  <td>vLLM / SGLang</td>
+  <td>High-throughput inference generation</td>
+</tr>
+<tr>
+  <td>Transformer Engine</td>
+  <td>Optimized transformer kernels and precision</td>
+</tr>
+<tr>
+  <td>NCCL</td>
+  <td>GPU communication</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-yaml"># Conceptual GRPO configuration; not runnable release-specific YAML
+algorithm:
+  name: grpo
+  generations_per_prompt: 8
+  prompts_per_rollout: 120
+  max_completion_length: 512
+  clip_epsilon: 0.2
+  use_reference_kl: false
+resources:
+  training: {nodes: 6, gpus_per_node: 8}
+  generation: {nodes: 4, gpus_per_node: 8}
+policy:
+  checkpoint: sft_checkpoint
+  training_backend: megatron
+  tensor_parallel_size: 8
+  pipeline_parallel_size: 1
+  data_parallel_size: 6
+  micro_batch_size: 2
+  global_batch_size: 960
+  precision: bf16
+  distributed_optimizer: true
+generation:
+  backend: vllm  # or compatible SGLang backend
+  tensor_parallel_size: 4
+  replicas: 8
+  temperature: 0.8
+  enable_prefix_caching: true
+  colocated: false
+reward:
+  type: verifiable
+  execution: external_environment
+weight_synchronization:
+  mode: synchronous
+  transport: nccl
+  refresh_after_rollout_update: true
+</code></pre>
+<p>Reference KL is disabled and the verifier is external/lightweight to keep this 48/32 GPU allocation self-contained. A large reward model, reference model, or PPO critic requires explicit resource budgeting. Validate exact VLM/backend/parallelism/refit compatibility.</p>
+</section><section id="profile"><h2>14 · Profile and optimize the allocation</h2><div id="profileViz" class="visual"></div>
+Hypothetical iteration: generation 60%, reward 5%, training 24%, refit 6%, other 5%. If generation dominates, try more rollout nodes (see allocation calculator). If the queue grows, the learner is likely the bottleneck. For synchronous RL, minimize T_generation + T_reward + T_training + T_refit + overhead; for asynchronous RL, balance producer and consumer rates while controlling policy lag. These are not measured framework benchmarks.
+
+</section><section id="production"><h2>15 · Production training requirements</h2><table>
+<thead>
+<tr>
+  <th>Area</th>
+  <th>Requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cluster orchestration</td>
+  <td>Slurm/Kubernetes, gang scheduling, topology-aware placement</td>
+</tr>
+<tr>
+  <td>Data pipeline</td>
+  <td>Sharded readers, local NVMe, image/video decode, deterministic distributed sampling</td>
+</tr>
+<tr>
+  <td>Runtime</td>
+  <td>PyTorch, Megatron, NeMo, CUDA, NCCL, optimized attention, recomputation</td>
+</tr>
+<tr>
+  <td>Checkpoints</td>
+  <td>Distributed weights, optimizer, scheduler, RNG and dataset progress</td>
+</tr>
+<tr>
+  <td>RL orchestration</td>
+  <td>Rollout placement, queue, rewards, policy versioning and refit</td>
+</tr>
+<tr>
+  <td>Observability</td>
+  <td>GPU utilization, memory, communication, losses, evaluations, reproducibility</td>
+</tr>
+</tbody>
+</table>
+<p>Validate infrastructure with NCCL collective benchmarks and RDMA tests. Measure the model on one node (or smallest viable partition) before scaling.</p>
+<table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Pretraining</th>
+  <th>SFT</th>
+  <th>RL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Model FLOP utilization</td>
+  <td>Critical</td>
+  <td>Important</td>
+  <td>Actor phase</td>
+</tr>
+<tr>
+  <td>Processed tokens/sec</td>
+  <td>Critical</td>
+  <td>Important</td>
+  <td>Actor phase</td>
+</tr>
+<tr>
+  <td>Supervised target tokens/sec</td>
+  <td>Important</td>
+  <td>Critical</td>
+  <td>Response tokens</td>
+</tr>
+<tr>
+  <td>Gradient norm</td>
+  <td>Critical</td>
+  <td>Critical</td>
+  <td>Critical</td>
+</tr>
+<tr>
+  <td>Validation loss</td>
+  <td>Critical</td>
+  <td>Important</td>
+  <td>Secondary</td>
+</tr>
+<tr>
+  <td>Task evaluation</td>
+  <td>Important</td>
+  <td>Critical</td>
+  <td>Critical</td>
+</tr>
+<tr>
+  <td>Generated tokens/sec</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Critical</td>
+</tr>
+<tr>
+  <td>Rollout latency / throughput</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Critical</td>
+</tr>
+<tr>
+  <td>Reward distribution</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Critical</td>
+</tr>
+<tr>
+  <td>Policy entropy / KL</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Important</td>
+</tr>
+<tr>
+  <td>Refit duration</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Critical</td>
+</tr>
+<tr>
+  <td>Policy staleness</td>
+  <td>—</td>
+  <td>—</td>
+  <td>Async RL</td>
+</tr>
+</tbody>
+</table>
+</section><section id="summary"><h2>16 · End-to-end recipe</h2><div id="summaryViz" class="visual"></div>
+
+<table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>GPU allocation</th>
+  <th>Batch</th>
+  <th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Pretraining</td>
+  <td>80: TP8 × DP10</td>
+  <td>320 sequences / 1.31M positions</td>
+  <td>Base VLM</td>
+</tr>
+<tr>
+  <td>SFT</td>
+  <td>80: TP8 × DP10</td>
+  <td>160 sequences</td>
+  <td>Instruction-tuned VLM</td>
+</tr>
+<tr>
+  <td>GRPO</td>
+  <td>48 learner TP8 × DP6; 32 rollout, 8 × TP4</td>
+  <td>120 prompts × 8 = 960 trajectories</td>
+  <td>RL post-trained VLM</td>
+</tr>
+<tr>
+  <td>Deployment</td>
+  <td>Inference-optimized topology</td>
+  <td>Serving scheduler</td>
+  <td>Deployed VLM</td>
+</tr>
+</tbody>
+</table>
+<p>Pretraining is primarily distributed computation and communication over a large existing dataset. SFT uses the same execution mechanics with a targeted objective. Online RL is a distributed closed-loop system: generate experience, evaluate, train and redistribute policy weights. Inference serving is therefore central to large-scale RL.</p>
+</section><section id="learn"><h2>17 · Learning path and primary references</h2><table>
+<thead>
+<tr>
+  <th style="text-align:right">Order</th>
+  <th>Implement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">1</td>
+  <td>Single GPU PyTorch forward, backward and AdamW</td>
+</tr>
+<tr>
+  <td style="text-align:right">2</td>
+  <td>DDP gradient all-reduce across two GPUs</td>
+</tr>
+<tr>
+  <td style="text-align:right">3</td>
+  <td>Gradient accumulation equivalence</td>
+</tr>
+<tr>
+  <td style="text-align:right">4</td>
+  <td>Column- and row-parallel linear layers</td>
+</tr>
+<tr>
+  <td style="text-align:right">5</td>
+  <td>FSDP2 / ZeRO all-gather and reduce-scatter</td>
+</tr>
+<tr>
+  <td style="text-align:right">6</td>
+  <td>Pipeline microbatch scheduling and 1F1B</td>
+</tr>
+<tr>
+  <td style="text-align:right">7</td>
+  <td>Compose Megatron TP, PP, CP, DP and optimizer sharding</td>
+</tr>
+<tr>
+  <td style="text-align:right">8</td>
+  <td>VLM vision encoder, projector and multimodal batching</td>
+</tr>
+<tr>
+  <td style="text-align:right">9</td>
+  <td>Assistant-only SFT loss and sequence packing</td>
+</tr>
+<tr>
+  <td style="text-align:right">10</td>
+  <td>GRPO sampling, rewards, advantages and policy loss</td>
+</tr>
+<tr>
+  <td style="text-align:right">11</td>
+  <td>vLLM / SGLang external rollout generation</td>
+</tr>
+<tr>
+  <td style="text-align:right">12</td>
+  <td>NeMo RL / verl colocation, disaggregation and refit</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Technical documentation</strong></p>
+<ul>
+<li><a href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html">PyTorch FSDP2 tutorial</a></li>
+<li><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">DeepSpeed ZeRO</a></li>
+<li><a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/parallelism-guide.html">Megatron Core parallelism guide</a></li>
+<li><a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/dist_optimizer.html">Megatron distributed optimizer</a></li>
+<li><a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/context_parallel.html">Megatron context parallelism</a></li>
+<li><a href="https://docs.nvidia.com/nemo/megatron-bridge/latest/">NeMo Megatron Bridge</a></li>
+<li><a href="https://docs.nvidia.com/nemo/rl/latest/guides/grpo.html">NeMo RL GRPO</a></li>
+<li><a href="https://github.com/verl-project/verl">verl</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/training/">vLLM training and RL</a></li>
+<li><a href="https://docs.nvidia.com/nemo/rl/latest/guides/refit.html">NeMo RL refit</a></li>
+<li><a href="https://docs.sglang.ai/">SGLang documentation</a></li>
+</ul>
+<p>All model dimensions, memory budgets, batch sizes, learning rates, cluster splits and throughput estimates are illustrative; the configuration snippets are conceptual and have not been executed on an actual cluster. The interactive diagrams are deterministic teaching models, not hardware or training benchmarks. GB uses decimal units. The exported guide is self-contained, with external links only for optional reading.</p>
+</section><footer>First-principles study guide · illustrative configurations, not measured benchmarks.</footer></main><script>'use strict';
+const $=id=>document.getElementById(id), arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)), fmt=n=>Math.round(n).toLocaleString('en-US'), dec=(n,d=1)=>n.toFixed(d), colors=['#3479bd','#238b73','#7954b3','#cb8b2d','#1685a3','#b85486','#666bbb','#657583','#ba6540','#64933e'];
+const set=(id,s)=>$(id).innerHTML=s, metric=(label,val)=>`<div><small>${label}</small><strong>${val}</strong></div>`, metrics=(...x)=>`<div class="metrics">${x.map(([l,v])=>metric(l,v)).join('')}</div>`, note=s=>`<p class="caption">${s}</p>`, tile=(s,c='')=>`<div class="tile ${c}">${s}</div>`, flow=(...t)=>`<div class="flow">${t.join('')}</div>`, arrow=(s='↓')=>`<div class="arrow">${s}</div>`, fabric=(s,active=false)=>`<div class="fabric ${active?'active':''}">${s}</div>`;
+function nodes(n=10,klass=()=>'',label=()=>'',gpuLabel=(n,g)=>n*8+g,groupColor=null){return `<div class="nodes">${arr(n,i=>`<div class="node ${klass(i)}"><b>Node ${i}</b><div class="gpuGrid">${arr(8,g=>`<div class="gpu ${klass(i)}" ${groupColor?`style="background:${groupColor(i,g)}30;border-color:${groupColor(i,g)}"`:''}>${gpuLabel(i,g)}</div>`).join('')}</div><small>${label(i)||'NVSwitch'}</small></div>`).join('')}</div>`}
+function bars(rows,max=100){return rows.map(([name,v,c,label])=>`<div class="barlabel"><span>${name}</span><b>${label||v+'%'}</b></div><div class="bar"><span style="width:${Math.min(100,v/max*100)}%;background:${c}"></span></div>`).join('')}
+function stack(parts,max){return `<div class="bar">${parts.map(([n,v,c])=>`<span title="${n}: ${dec(v)} GB" style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${c}"></span>`).join('')}</div><div class="legend">${parts.map(([n,v,c])=>`<span><i class="dot" style="background:${c}"></i>${n}: ${dec(v)} GB</span>`).join('')}</div>`}
+function sim(id,title,stages,draw){let s=0;function render(){let [n,d]=stages[s];set(id,`<h4>${title}</h4><small>STAGE ${s+1} / ${stages.length}</small><div class="stepdots">${arr(stages.length,i=>`<button aria-label="Stage ${i+1}" data-stage="${i}" class="${i===s?'current':i<s?'done':''}"></button>`).join('')}</div>${draw(s)}<div class="stageNote"><b>${n}</b><p>${d}</p></div><div class="controls"><button data-act="reset">Reset</button><button data-act="prev" ${s===0?'disabled':''}>← Previous</button><span class="push"></span><button class="primary" data-act="next">${s===stages.length-1?'Restart':'Next stage →'}</button></div>`);$(id).querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{s=+b.dataset.stage;render()});$(id).querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{s=b.dataset.act==='reset'?0:b.dataset.act==='prev'?Math.max(0,s-1):(s+1)%stages.length;render()})}render()}
+function choice(id,label,values,def){return `<div class="field"><label for="${id}">${label}</label><select id="${id}">${values.map(v=>`<option value="${Array.isArray(v)?v[0]:v}" ${(Array.isArray(v)?v[0]:v)==def?'selected':''}>${Array.isArray(v)?v[1]:v}</option>`).join('')}</select></div>`}
+function range(id,label,min,max,val,step=1){return `<div class="field"><label for="${id}">${label}: <b id="${id}Value">${val}</b></label><input id="${id}" type="range" min="${min}" max="${max}" value="${val}" step="${step}"></div>`}
+function bind(ids,f){ids.forEach(id=>$(id).addEventListener('input',f));f()}
+function val(id){const x=+$(id).value;if($(id+'Value'))$(id+'Value').textContent=x;return x}
+set('cluster',`<h4>Physical topology</h4>${fabric('InfiniBand fabric · 10 nodes · RDMA')}${nodes()}${fabric('Shared datasets · distributed checkpoints · evaluations')}`);
+set('bandwidth',`<h4>Memory and communication hierarchy</h4>${bars([['HBM → compute',4800,colors[1],'4,800 GB/s'],['Within node · NVLink',900,colors[0],'900 GB/s aggregate'],['Across nodes · one NDR NIC',50,colors[3],'50 GB/s / direction']],4800)}`);
+set('memstack',`<h4>Persistent model states · 1,120 GB</h4>${stack([['Weights',140,colors[0]],['Gradients',140,colors[1]],['Master weights',280,colors[2]],['Adam m',280,colors[3]],['Adam v',280,colors[4]]],1120)}${note('Activations, temporary buffers and runtime overhead are additional.')}`);
+sim('dpSim','Data-parallel training step',[
+['Distribute samples','Each rank starts with identical weights W₀ and different samples.'],['Forward','Each rank computes predictions and local loss.'],['Backward','Each rank computes its local gradients; illustrative values 1, 2, 3, 4.'],['Synchronize','NCCL all-reduce aggregates gradients. The mean is 2.5.'],['Optimizer update','All ranks apply the same optimizer step; weights remain identical.']],s=>flow(...arr(4,i=>tile(`GPU ${i}<br><small>Samples ${i*2+1}, ${i*2+2}</small><div class="matrix"><span class="on">W${s===4?'₁':'₀'}</span></div>${['Ready','Forward','g = '+(i+1),'g = 2.5','Updated'][s]}`,s===4?'green':'purple')))+fabric(s>=3?'AllReduce · (1+2+3+4)/4 = 2.5':'NCCL gradient synchronization',s===3)+metrics(['Global batch','8'],['Updates',s===4?'1':'0']));
+sim('tpSim','Tensor-parallel linear layer',[
+['Partition weights','W [8192,32768] is split into eight column partitions. X is shared across ranks.'],['Local GEMM','Each GPU computes X × Wᵢ, yielding [4096,4096].'],['Compose outputs','The output is logically concatenated. A complementary row-parallel layer can reduce partial outputs without gathering every intermediate.']],s=>tile('X [4096 × 8192]','blue')+arrow('×')+`<div class="matrix">${arr(8,i=>`<span class="on">W${i}</span>`).join('')}</div>`+arrow()+`<div class="gridline" style="grid-template-columns:repeat(8,1fr)">${arr(8,i=>`<div class="cell ${s>=1?'train':''}">G${i}<br>${s>=1?'Y'+i:'W'+i}</div>`).join('')}</div>`+arrow()+tile(s===2?'Y = [Y₀ … Y₇] · [4096 × 32768]':'Distributed output partitions',s===2?'green':''));
+set('pipeSim',`<h4>Pipeline utilization (forward-only)</h4>${flow(tile('Stage 0 · Node 0<br><small>TP8 · layers 1–40</small>','purple'),tile('Stage 1 · Node 1<br><small>TP8 · layers 41–80</small>','blue'))}${fabric('Forward activations → · ← backward activation gradients')}<div class="fields">${choice('pm','Microbatches',[1,4,8,16],4)}</div><div id="pipeOut"></div>`);
+bind(['pm'],()=>{const m=val('pm');set('pipeOut',arr(2,i=>`<div class="gridline" style="grid-template-columns:80px repeat(${m+1},minmax(0,1fr))"><small>Stage ${i}</small>${arr(m+1,t=>`<div class="cell ${t-i>=0&&t-i<m?'on':''}">${t-i>=0&&t-i<m?'M'+(t-i+1):'–'}</div>`).join('')}</div>`).join('')+metrics(['Ideal utilization',dec(m/(m+1)*100)+'%'],['Bubble',dec(100/(m+1))+'%'])+note('Balanced stages and equal forward durations; training schedules add backward work.'))});
+sim('fsdpSim','FSDP layer lifecycle',[
+['Persistent shards','Each rank owns one parameter shard and its optimizer state.'],['All-gather','Ranks reconstruct the full layer just before execution.'],['Forward','Every rank computes on different local samples using the reconstructed layer.'],['Reshard','Free full weights; retain owned shard and necessary activations.'],['Backward','All-gather the weights again and compute local gradients.'],['Reduce-scatter','Aggregate gradients, distribute reduced shards and update owned weights.']],s=>flow(...arr(4,i=>tile(`GPU ${i}<br><small>Data ${i}</small><div class="matrix">${arr(4,j=>`<span class="${i===j||[1,2,4].includes(s)?'on':'off'}">W${j}</span>`).join('')}</div>${s>=4?`<div class="matrix">${arr(4,j=>`<span class="${s===4||i===j?'on':'off'}">g${j}</span>`).join('')}</div>`:''}${[1,2,4].includes(s)?'Full layer':'Shard only'}`)))+fabric(['Persistent state','AllGather weights','Local forward','Release gathered weights','AllGather + backward','ReduceScatter gradients'][s],[1,4,5].includes(s)));
+set('zeroViz',`<h4>State replication across four example ranks</h4>${['DDP','ZeRO-1','ZeRO-2','ZeRO-3'].map((n,i)=>`<div class="gridline" style="grid-template-columns:70px repeat(4,1fr)"><b>${n}</b>${arr(4,g=>`<div class="node">${['W','G','O'].map((k,j)=>`<div style="height:9px;margin:4px 0;border-radius:2px;width:${i>=3-j?25:100}%;background:${colors[j]}"></div>`).join('')}</div>`).join('')}</div>`).join('')}${note('Blue: parameters · green: gradients · purple: optimizer states. Short bars represent sharded states.')}`);
+set('hsdpViz',`<h4>Hybrid sharding</h4>${arr(3,n=>`<div class="gridline" style="grid-template-columns:65px repeat(8,1fr)"><small>Node ${[0,1,9][n]}</small>${arr(8,g=>`<div class="gpu" style="border-color:${colors[g]};background:${colors[g]}30">S${g}</div>`).join('')}</div>`).join('')}${fabric('Horizontal: local parameter gather · vertical: corresponding gradient shard synchronization')}`);
+sim('cpSim','Context-parallel attention',[
+['Partition context','32,768 token positions are split among four ranks.'],['Local computation','Each rank computes Q/K/V for its own 8,192 positions.'],['Exchange','Exchange K/V information across ranks for attention over relevant positions.'],['Output','Each rank keeps its output context partition.']],s=>tile('32,768 visual + text token positions')+arrow()+flow(...arr(4,i=>tile(`CP ${i}<br><small>${fmt(i*8192+1)}–${fmt((i+1)*8192)}</small><br>${s===0?'Local tokens':s===3?'Local output':'Local Q/K/V'}`,s===3?'green':'purple')))+fabric(s===2?'K/V exchange · ring or other CP collective':'Context parallel group',s===2));
+set('meshViz',`<h4>Explore TP versus DP process groups</h4><div class="controls"><button id="tpView" class="selected">Tensor groups</button><button id="dpView">Data groups</button></div><div id="meshOut"></div>`);
+function mesh(mode){$('tpView').classList.toggle('selected',mode==='tp');$('dpView').classList.toggle('selected',mode==='dp');set('meshOut',`<div style="margin-top:12px">${arr(10,n=>`<div class="gridline" style="grid-template-columns:65px repeat(8,1fr)"><small>Node ${n}</small>${arr(8,g=>`<div class="gpu" style="background:${colors[mode==='tp'?n:g]}30;border-color:${colors[mode==='tp'?n:g]}">${n*8+g}</div>`).join('')}</div>`).join('')}</div>`+fabric(mode==='tp'?'10 horizontal TP groups × 8 · NVLink':'8 vertical DP groups × 10 · InfiniBand',true)+note(mode==='tp'?'All eight GPUs in each row collaborate on the same samples.':'Ranks 0,8,16,…,72 form one DP group; corresponding partitions synchronize across nodes.'))} $('tpView').onclick=()=>mesh('tp');$('dpView').onclick=()=>mesh('dp');mesh('tp');
+set('batchCalc',`<h4>Distributed batch calculator</h4><div class="fields">${choice('btp','Tensor parallelism',[1,2,4,8],8)}${choice('bpp','Pipeline parallelism',[1,2,4,5,10],1)}${choice('bcp','Context parallelism',[1,2,4,8],1)}${choice('bseq','Sequence length',[4096,8192,16384,32768],4096)}${range('bm','Microbatch',1,8,2)}${range('ba','Accumulation',1,128,16)}</div><div id="batchOut"></div><button id="batchReset">Reset baseline</button>`);
+function batch(){let tp=val('btp'),pp=val('bpp'),cp=val('bcp'),m=val('bm'),a=val('ba'),l=val('bseq'),mp=tp*pp*cp,dp=80/mp;if(!Number.isInteger(dp)||dp<1){set('batchOut','<p class="notice">These dimensions cannot evenly divide 80 GPUs.</p>');return}set('batchOut',metrics(['DP degree',dp],['Global batch',fmt(m*dp*a)],['Samples / wave',m*dp],['Positions / update',fmt(m*dp*a*l)])+`<p class="formula">${m} × ${dp} × ${a} = ${m*dp*a}</p><div class="gridline" style="grid-template-columns:repeat(20,1fr)">${arr(80,i=>`<div class="gpu" style="background:${colors[Math.floor(i/mp)%10]}40;border-color:${colors[Math.floor(i/mp)%10]};height:15px"></div>`).join('')}</div>`+note('Arithmetic compatibility alone does not guarantee memory fit or topology validity. Colors indicate logical replica groups (may repeat).'))}
+bind(['btp','bpp','bcp','bm','ba','bseq'],batch);$('batchReset').onclick=()=>{Object.entries({btp:8,bpp:1,bcp:1,bm:2,ba:16,bseq:4096}).forEach(([id,v])=>$(id).value=v);batch()};
+sim('accumSim','Gradient accumulation progress',arr(17,i=>[i===16?'Apply optimizer update':`Microbatch ${i+1} of 16`,i===16?'All 320 sequences have contributed to the global gradient. Apply AdamW once.':'Each node processes two sequences. Accumulate gradients and release microbatch activations. Weights stay fixed.']),s=>arr(10,n=>`<div class="gridline" style="grid-template-columns:60px repeat(16,1fr)"><small>N${n}</small>${arr(16,j=>`<div class="cell ${j<=s&&s<16||s===16?'on':''}" style="min-height:15px;height:15px;line-height:15px">${j===s&&s<16?'2':''}</div>`).join('')}</div>`).join('')+metrics(['Sequences processed',Math.min(s+1,16)*20],['Optimizer updates',s===16?1:0]));
+function tokens(xs,mask){return `<div class="tokenrow">${xs.map((x,i)=>`<span class="token ${mask[i]?'target':x==='IMG'||x.startsWith('V₀')?'vision':''}">${x}<br><small>${mask[i]?'Loss':'Masked'}</small></span>`).join('')}</div>`}
+set('lossViz',`<h4>Teacher forcing: visual conditioning + caption</h4>${tokens(['IMG','A','red','vehicle','is','parked','.'],[0,1,1,1,1,1,1])}${tile('Causally masked transformer · predict next text token','purple')}${note('Green positions are targets; the visual prefix conditions the prediction.')}`);
+const preStages=[['Load unique samples','Ten DP replicas each load two samples; TP ranks share each replica’s logical samples.'],['Vision + text preprocessing','Decode images, encode visual tokens, tokenize text and project into a joint sequence.'],['Forward pass','TP ranks execute transformer layers and collectives over NVLink; compute cross-entropy.'],['Backward pass','Compute gradients through decoder, projector and trainable vision encoder.'],['Accumulate','Repeat for 16 microbatches; free or recompute activations. No weight changes.'],['Reduce-scatter','Aggregate matching tensor partitions across ten nodes over InfiniBand.'],['Distributed AdamW','Update owned FP32 master parameter shards and optimizer moments.'],['All-gather parameters','Restore updated BF16 partitions across all DP replicas; start next update.']];
+sim('preSim','One pretraining optimizer update',preStages,s=>nodes(10,()=>[2,3,4].includes(s)?'purple':s>=6?'green':'',()=>['2 samples','Vision','Forward','Backward','16 waves','Reduce','AdamW','Weights v1'][s])+fabric(s===5?'InfiniBand · gradient ReduceScatter':s===7?'InfiniBand · updated BF16 AllGather':'NVLink within nodes / InfiniBand across nodes',[5,7].includes(s))+`<div class="gridline" style="grid-template-columns:repeat(16,1fr)">${arr(16,i=>`<div class="cell ${s>=4||s===3&&i===0?'on':''}" style="height:18px;min-height:18px;line-height:18px">${i+1}</div>`).join('')}</div>`+metrics(['Completed sequences',s>=4?320:s===3?20:0],['Optimizer updates',s>=6?1:0]));
+set('timeCalc',`<h4>Pretraining duration estimator</h4><div class="fields">${choice('tt','Token budget (billions)',[10,100,1000,2000],100)}${range('mfu','Effective compute utilization (%)',10,60,35,5)}</div><div id="timeOut"></div>`);
+bind(['tt','mfu'],()=>{let t=val('tt'),u=val('mfu'),rate=80*989e12*u/100/(6*70e9),days=t*1e9/rate/86400;set('timeOut',metrics(['Tokens/sec',fmt(rate)],['Training days',dec(days)],['Seconds / baseline update',dec(1310720/rate)],['GPU-hours',fmt(days*24*80)])+note('Continuously available 80 GPUs; excludes extra vision/attention costs, downtime, checkpointing and evaluation.'))});
+set('sftLoss',`<h4>Compare the loss masks</h4><b>Pretraining</b>${tokens(['IMG','A','red','car','is','parked','outside'],[0,1,1,1,1,1,1])}<b>SFT</b>${tokens(['SYS','IMG','USER','Question','ASSIST','A red','car','is parked','outside'],[0,0,0,0,0,1,1,1,1])}${stack([['Conditioning positions',491520,colors[7]],['Target positions',163840,colors[1]]],655360).replaceAll(' GB',' tokens')}`);
+set('freezeViz',`<h4>Which parameters receive updates?</h4>${flow(...['Full SFT','Frozen vision','LoRA'].map((n,i)=>tile(`${n}<div class="tile ${i===0?'green':''}">Vision</div><div class="tile ${i===2?'':'green'}">Projector</div><div class="tile ${i===2?'':'green'}">Decoder${i===2?'<br><span class="token target">Trainable adapters</span>':''}</div>`)))}${note('Green = trainable. Frozen base weights remain resident.')}`);
+set('imbalance',`<h4>VLM data-parallel stragglers</h4>${[['Text only',0,1024],['One image',1024,1024],['Document',4096,1024],['Video',7168,1024]].map(([n,v,t],i)=>`<div class="barlabel"><span>Node ${i} · ${n}</span><b>${fmt(v+t)} tokens</b></div><div class="bar"><span style="width:${v/8192*100}%;background:${colors[1]}"></span><span style="width:${t/8192*100}%;background:${colors[0]}"></span></div>`).join('')}${note('Green: visual tokens; blue: text tokens. The slowest replica delays synchronized updates.')}`);
+set('rewardCalc',`<h4>Group-relative advantage calculator</h4><div class="fields">${arr(4,i=>range('r'+i,`Response ${'ABCD'[i]} (${[10,12,12,14][i]} vehicles)`,0,1,[0,1,1,0][i],.1)).join('')}</div><div id="rewardOut"></div><button id="rewardReset">Reset rewards</button>`);
+function rewards(){let rs=arr(4,i=>val('r'+i)),mean=rs.reduce((a,b)=>a+b)/4,sd=Math.sqrt(rs.reduce((a,b)=>a+(b-mean)**2,0)/4),ad=rs.map(r=>(r-mean)/(sd+1e-6));set('rewardOut',metrics(['Mean',dec(mean,3)],['Std. deviation',dec(sd,3)])+ad.map((a,i)=>`<div class="barlabel"><span>Response ${'ABCD'[i]}</span><b>${a>=0?'+':''}${dec(a,2)}</b></div><div class="bar" style="position:relative"><span style="position:absolute;left:50%;width:1px;background:var(--muted)"></span><span style="position:absolute;left:${50+Math.min(0,a)*25}%;width:${Math.abs(a)*25}%;background:${a>=0?colors[1]:colors[3]}"></span></div>`).join('')+(sd<1e-6?'<p class="notice">No relative reward signal.</p>':note('Positive: reinforce sampled response; negative: suppress, subject to clipping.')))}bind(['r0','r1','r2','r3'],rewards);$('rewardReset').onclick=()=>{[0,1,1,0].forEach((r,i)=>$('r'+i).value=r);rewards()};
+sim('rollGen','Rollout generation with shared prefix',[
+['Prefill','Process visual and text prompt, creating KV blocks.'],['Branch','Sample eight separate first tokens. Shared prefix KV can be reused if supported.'],['Decode','Continuously batch active requests. Each suffix grows independently.'],['Finish','Store generated token IDs and behavior probabilities; release cache when no longer needed.']],s=>tile('Image + text prompt · shared prefix','blue')+arrow()+tile(s===0?'Prefill → build prefix KV':'Cached prompt blocks · reusable','purple')+arrow()+`<div class="gridline" style="grid-template-columns:repeat(8,1fr)">${arr(8,i=>`<div class="node"><small>R${i+1}</small>${arr(s===0?0:s===1?1:s===2?Math.min(4,[4,6,3,5,7,4,6,3][i]):[4,6,3,5,7,4,6,3][i],j=>`<div class="gpu green" style="height:13px;margin:3px 0;line-height:12px">${j+1}</div>`).join('')}</div>`).join('')}</div>`);
+set('allocCalc',`<h4>Allocate ten nodes between training and rollout</h4><div class="fields">${range('gn','Rollout nodes',1,9,4)}</div><div id="allocOut"></div>`);
+bind(['gn'],()=>{let g=val('gn'),t=10-g,mem=8.75*(6+12/t);set('allocOut',nodes(10,i=>i<t?'purple':'blue',i=>i<t?'Learner TP8':'2 × TP4')+metrics(['Training GPUs',t*8],['Rollout GPUs',g*8],['Actor GB/GPU',dec(mem)],['Rollout weights GB/GPU','35'],['Training DP',t],['Inference replicas',g*2])+(t<=2?'<p class="notice">Training HBM is tight; DP1 exceeds 141 GB under these assumptions.</p>':'')+note('No large critic, reference or reward model included.'))});
+set('kvCalc',`<h4>Rollout memory estimator</h4><div class="fields">${choice('ktp','Serving TP',[2,4,8],4)}${choice('ks','Cached sequence length',[2048,4096,8192,16384],4096)}${range('kc','Active sequences / engine',1,256,64)}</div><div id="kvOut"></div>`);
+bind(['ktp','ks','kc'],()=>{let t=val('ktp'),s=val('ks'),c=val('kc'),w=140/t,k=327680*s*c/t/1e9,rem=141-w-k;set('kvOut',metrics(['Weights / GPU',dec(w)+' GB'],['KV / GPU',dec(k)+' GB'],['Total / 141 GB',dec(w+k)+' GB'],['Remaining',dec(rem)+' GB'])+stack([['Weights',w,colors[0]],['KV',k,rem<0?'#bd4040':colors[1]]],Math.max(141,w+k))+(rem<0?'<p class="notice">Exceeds GPU HBM before runtime overhead.</p>':rem<15?'<p class="notice">Very limited runtime headroom.</p>':'')+note('Uniform cached lengths, BF16, evenly sharded KV heads, no prefix sharing.'))});
+set('timelineViz',`<h4>Compare execution timelines</h4>${['Synchronous','Colocated','Asynchronous'].map((mode,m)=>`<b>${mode}</b>${(m===1?['All GPUs']:['Rollout','Training']).map((n,i)=>`<div class="gridline" style="grid-template-columns:80px repeat(6,1fr)"><small>${n}</small>${arr(6,j=>{let active=m===0?(i===0?j%2===0:j%2===1):m===1||i===0||j>0;let training=m===1?j%2===1:i===1;return `<div class="cell ${active?(training?'train':'on'):''}">${active?(training?'T':'G')+(m===2&&i===1?j-1:Math.floor(m===2?j:j/2)):'Idle'}</div>`}).join('')}</div>`).join('')}`).join('')}${note('Conceptual scheduling only. Async overlaps work at the cost of policy lag.')}`);
+const rStages=[['Initialize policy','Load SFT checkpoint into actor and generation engines; both use v0.'],['Distribute prompts','120 prompts → eight engines, about 15 prompts per engine.'],['Generate rollouts','Prefill and autoregressive decoding produce 960 trajectories. Record behavior log probabilities.'],['Evaluate','Score each response, group by prompt, compute advantages.'],['Prepare training batch','Build multimodal sequences, response masks, advantages and old log probabilities.'],['Policy forward/backward','Teacher-forced actor recomputes sampled token probabilities; GRPO loss drives gradients.'],['AdamW update','Synchronize six learner DP replicas and update weights to policy v1.'],['Refit serving engines','Transform TP8 training weights into TP4 serving weights, invalidate old KV caches; repeat.']];
+sim('rlSim','GRPO iteration across 80 GPUs',rStages,s=>nodes(10,i=>i<6?'purple':'blue',i=>i<6?(s===5?'FWD / BWD':s===6?'AdamW v1':'Learner TP8'):(s===2?'Generating':s===7?'Refit v1':'2 × TP4'))+fabric(s===7?'Refit transport · v1 to all rollout engines':s===2?'Rollouts → reward evaluation':s===5?'Training buffer → actor':'Policy / experience transport',[2,5,7].includes(s))+flow(tile(s>=3?'960 evaluated trajectories':'Reward verifier',s===3?'amber':''),tile(s>=4?'960 training records':'Rollout buffer',s===4?'green':''))+metrics(['Generated trajectories',s>=2?960:0],['Scored trajectories',s>=3?960:0],['Actor version',s>=6?'v1':'v0'],['Rollout version',s>=7?'v1':'v0']));
+set('clipCalc',`<h4>Clipped surrogate objective</h4><div class="fields">${range('cr','Probability ratio',0,2,1.2,.05)}${range('ce','Clipping epsilon',.05,.5,.2,.05)}${choice('ca','Advantage',[[1,'Positive (+1)'],[-1,'Negative (−1)']],1)}</div><div id="clipOut"></div>`);
+bind(['cr','ce','ca'],()=>{let r=val('cr'),e=val('ce'),a=val('ca'),f=(x,a)=>Math.min(x*a,Math.max(1-e,Math.min(1+e,x))*a),X=x=>40+x*260,Y=y=>145-y*59,pts=a=>arr(101,i=>`${X(i/50)},${Y(f(i/50,a))}`).join(' ');set('clipOut',`<svg class="svgchart" viewBox="0 0 580 275" role="img" aria-label="Positive and negative clipped policy objective"><rect x="${X(1-e)}" y="20" width="${520*e}" height="245" fill="#888" opacity=".12"/><path d="M40 20V265H560 M40 145H560" stroke="currentColor" fill="none" opacity=".5"/>${[0,.5,1,1.5,2].map(x=>`<text x="${X(x)}" y="139" text-anchor="middle" fill="currentColor" font-size="11">${x}</text>`).join('')}<polyline points="${pts(1)}" stroke="${colors[1]}" stroke-width="3" fill="none"/><polyline points="${pts(-1)}" stroke="${colors[3]}" stroke-width="3" fill="none"/><circle cx="${X(r)}" cy="${Y(f(r,a))}" r="5" fill="${colors[0]}"/><text x="55" y="16" fill="${colors[1]}" font-size="12">Positive advantage</text><text x="55" y="260" fill="${colors[3]}" font-size="12">Negative advantage</text></svg>`+metrics(['Unclipped rA',dec(r*a,3)],['Clipped surrogate',dec(f(r,a),3)])+note('Positive advantage saturates above 1+ε; negative advantage saturates below 1−ε. Objective shown before negative loss sign and KL.'))});
+set('rlBatch',`<h4>Optimization batches per rollout</h4><div class="fields">${choice('rb','Optimizer updates over 960 trajectories',[1,2,4,5,8,10,16,20],1)}</div><div id="rbOut"></div>`);
+bind(['rb'],()=>{let n=val('rb'),b=960/n,a=b/12;set('rbOut',metrics(['Trajectories / update',b],['Accumulation / update',Number.isInteger(a)?a:'Not divisible'],['Total optimizer updates',n])+(!Number.isInteger(a)?'<p class="notice">Batch must divide DP6 × microbatch2, or use a different batching strategy.</p>':note('All 960 trajectories originated from the same rollout policy. Additional updates introduce policy drift.')))});
+sim('refitSim','TP8 → TP4 weight refit',[
+['Training layout','A weight tensor is partitioned over eight training TP ranks.'],['Reshard','Merge adjacent column partitions for the simplified TP4 target layout.'],['Install','Stream the four new partitions into each of eight rollout engines.'],['Version transition','Invalidate old KV cache; start generating with updated policy.']],s=>tile('Training layout · TP8','purple')+`<div class="matrix">${arr(8,i=>`<span class="on">W${i}</span>`).join('')}</div>`+arrow(s===0?'↓':'↓ Reshard')+`<div class="gridline" style="grid-template-columns:repeat(4,1fr)">${arr(4,i=>`<div class="node ${s>=1?'blue':''}"><small>TP4 rank ${i}</small><div class="matrix"><span class="${s>=1?'on':'off'}">W${i*2}</span><span class="${s>=1?'on':'off'}">W${i*2+1}</span></div></div>`).join('')}</div>`+fabric(s>=2?'Install 140 GB × 8 = 1.12 TB logical weights':'Target generation replicas',s===2)+tile(s===3?'Policy v1 · KV caches invalidated':'Serving policy v0',s===3?'green':''));
+set('profileViz',`<h4>Illustrative RL wall-clock breakdown</h4>${bars([['Generation',60,colors[0]],['Reward',5,colors[3]],['Policy training',24,colors[2]],['Refit',6,colors[7]],['Other',5,'#a3aeb5']])}`);
+set('summaryViz',`<h4>Lifecycle across the same ten nodes</h4>${[['Pretraining',10,'TP8 × DP10 · 320 sequences'],['SFT',10,'TP8 × DP10 · 160 sequences'],['GRPO',6,'48 learner GPUs + 32 rollout GPUs']].map(([name,n,d])=>`<b>${name}</b>${nodes(10,i=>i<n?'purple':'blue',i=>i<n?'Train':'Rollout',()=> '')}${note(d)}${arrow()}`).join('')}${tile('Inference deployment · vLLM / SGLang','blue')}`);
+$('navBtn').onclick=()=>document.body.classList.toggle('hideNav');$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'Light mode':'Dark mode'};document.querySelectorAll('aside a').forEach(a=>a.onclick=()=>{if(innerWidth<=850)document.body.classList.remove('hideNav')});window.addEventListener('scroll',()=>{$('progress').style.width=(100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%';let last;document.querySelectorAll('main section').forEach(s=>{if(s.getBoundingClientRect().top<125)last=s.id});document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.hash==='#'+last))},{passive:true});
+</script></body></html>

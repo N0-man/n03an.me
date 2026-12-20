@@ -18,8 +18,9 @@
 				--accent: var(--blue);
 				--tint: #e9edf3;
 				--sans:
-					system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-				--serif: Georgia, "Times New Roman", serif;
+					system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+				--serif:
+					"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 			}
 			* {
 				box-sizing: border-box;
@@ -894,21 +895,51 @@
 			.lesson-grid > figure { position: sticky; top: 84px; }
 			.st { font-family: var(--sans); font-size: 0.9em; }
 			@media (max-width: 850px) { .lesson-grid.wide { grid-template-columns: 1fr; } .lesson-grid > figure { position: static; } }
-			.prose, .rule p, .intro { font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif; }
+			.prose, .rule p, .intro { font-family: var(--serif); }
 			svg.dg text { font-family: var(--sans); font-size: 12.5px; fill: var(--ink); }
 			.src a { color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; }
 			.src a:hover { text-decoration: underline; }
 			.prose a.ref, .intro a.ref, .widget-note a.ref, .rival a.ref { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
 			.abstract-box { margin: 0 0 22px; max-width: 900px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; padding: 4px 18px; }
 			.abstract-box summary { cursor: pointer; font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding: 10px 0; }
-			.abstract-box p { font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif; font-size: 16.5px; line-height: 1.6; margin: 0 0 12px; }
+			.abstract-box p { font-family: var(--serif); font-size: 16.5px; line-height: 1.6; margin: 0 0 12px; }
 			.paper-links { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
 			.paper-links a { font-size: 12px; font-weight: 600; padding: 4px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--accent); }
 			.paper-links a:hover { background: var(--tint); }
 			.step-tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 			.card-date { color: var(--accent); font-weight: 600; }
 			.intro p.abs-note { font-family: var(--sans); font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+
+			/* ---- header: brand follows the current paper; theme toggle ---- */
+			.brand { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+			.theme-toggle { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-weight: 600; font-size: 13px; }
+			.theme-toggle:hover { background: var(--tint); }
+			.theme-toggle .ti { font-size: 15px; line-height: 1; }
+			@media (max-width: 650px) { .theme-toggle .tl { display: none; } }
+
+			/* ---- dark theme: page chrome and text go dark; diagram panels stay light so every redrawn figure keeps its colours ---- */
+			:root[data-theme="dark"] { --ink: #e7e9e4; --muted: #a3aba2; --paper: #121518; --surface: #1b1f23; --line: #2d343a; --blue: #8fb2e6; --green: #7fcba6; --tint: #232d3a; }
+			[data-theme="dark"] .fp { --tint: #222d3b; }
+			[data-theme="dark"] .so { --tint: #1f2f28; }
+			[data-theme="dark"] .topbar { background: rgba(18, 21, 24, 0.97); }
+			[data-theme="dark"] .nav-button:hover, [data-theme="dark"] .print-button:hover, [data-theme="dark"] .close-button:hover { background: #2a3239; }
+			[data-theme="dark"] .drawer { background: #171b1e; }
+			[data-theme="dark"] .search-wrap input { background: var(--surface); color: var(--ink); }
+			[data-theme="dark"] .cover h1 .amp { color: #6f776e; }
+			[data-theme="dark"] .skip { color: #fff; }
+			[data-theme="dark"] .rule { background: var(--tint); }
+			[data-theme="dark"] .lesson { border-color: var(--line); }
+			[data-theme="dark"] .widget-table th, [data-theme="dark"] .widget-table td { border-bottom-color: var(--line); }
+			[data-theme="dark"] .lesson figure, [data-theme="dark"] .dialog {
+				--ink: #242723; --muted: #68716b; --surface: #fff; --line: #dcded7; --blue: #28456d; --green: #225d47; --paper: #f7f7f2;
+				color: #242723; background: #fff;
+			}
+			[data-theme="dark"] .fp figure, [data-theme="dark"] .dialog.fp { --accent: #28456d; --tint: #e8edf4; }
+			[data-theme="dark"] .so figure, [data-theme="dark"] .dialog.so { --accent: #225d47; --tint: #e6f0e9; }
+			[data-theme="dark"] .dialog { border-color: #3a4249; }
+			@media (max-width: 650px) { .brand { display: block; font-size: 13px; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .theme-toggle { padding: 8px 10px; } }
 		</style>
+		<script>try{if(localStorage.getItem("faro-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 	</head>
 	<body id="top">
 		<a href="#content" class="skip">Skip to notes</a>
@@ -918,7 +949,8 @@
 					<span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
 					Contents
 				</button>
-				<span class="brand">2026 top agentic research paper notes</span>
+				<span class="brand" id="brand" data-default="2026 top agentic research paper notes">2026 top agentic research paper notes</span>
+				<button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="ti" aria-hidden="true">&#9790;</span><span class="tl">Dark</span></button>
 			</div>
 			<div class="progress" id="progress" aria-hidden="true"></div>
 		</header>
@@ -932,7 +964,7 @@
 			</div>
 			<nav aria-label="Sections">
 				<p class="empty" id="no-results">No matching sections.</p>
-				<div class="nav-group fp"><div class="nav-topic">Paper 1 &middot; Recursive Language Models</div><div class="nav-list"><a href="#p9-l01" data-nav="p9-l01"><span>01</span>The problem: long prompts break today&rsquo;s models</a><a href="#p9-l02" data-nav="p9-l02"><span>02</span>The idea: keep the prompt outside the model</a><a href="#p9-l03" data-nav="p9-l03"><span>03</span>How an RLM runs, one loop at a time</a><a href="#p9-l04" data-nav="p9-l04"><span>04</span>Three choices that separate an RLM from a look-alike scaffold</a><a href="#p9-l05" data-nav="p9-l05"><span>05</span>How the test is built: tasks whose work grows differently with length</a><a href="#p9-l06" data-nav="p9-l06"><span>06</span>The main results: <a class="ref" href="https://arxiv.org/html/2512.24601v3#S4.T1" target="_blank" rel="noopener noreferrer" title="Open this place in the paper (arXiv)">Table 1</a>, read observation by observation</a><a href="#p9-l07" data-nav="p9-l07"><span>07</span>Beyond long context: longer reasoning and a first trained RLM</a><a href="#p9-l08" data-nav="p9-l08"><span>08</span>What an RLM actually does inside a run</a><a href="#p9-l09" data-nav="p9-l09"><span>09</span>What did not work, and the limits the paper states</a></div></div>
+				<div class="nav-group fp"><div class="nav-topic">Paper 1 &middot; Recursive Language Models</div><div class="nav-list"><a href="#p9-l01" data-nav="p9-l01"><span>01</span>The problem: long prompts break today&rsquo;s models</a><a href="#p9-l02" data-nav="p9-l02"><span>02</span>The idea: keep the prompt outside the model</a><a href="#p9-l03" data-nav="p9-l03"><span>03</span>How an RLM runs, one loop at a time</a><a href="#p9-l04" data-nav="p9-l04"><span>04</span>Three choices that separate an RLM from a look-alike scaffold</a><a href="#p9-l05" data-nav="p9-l05"><span>05</span>How the test is built: tasks whose work grows differently with length</a><a href="#p9-l06" data-nav="p9-l06"><span>06</span>The main results: Table 1, read observation by observation</a><a href="#p9-l07" data-nav="p9-l07"><span>07</span>Beyond long context: longer reasoning and a first trained RLM</a><a href="#p9-l08" data-nav="p9-l08"><span>08</span>What an RLM actually does inside a run</a><a href="#p9-l09" data-nav="p9-l09"><span>09</span>What did not work, and the limits the paper states</a></div></div>
 				<div class="nav-group so"><div class="nav-topic">Paper 2 &middot; SkillRL</div><div class="nav-list"><a href="#p8-l01" data-nav="p8-l01"><span>01</span>The problem: agents start every task from scratch</a><a href="#p8-l02" data-nav="p8-l02"><span>02</span>The setting: an agent, its trajectories, and GRPO training</a><a href="#p8-l03" data-nav="p8-l03"><span>03</span>From raw trajectories to skills: keep the failures, compress both</a><a href="#p8-l04" data-nav="p8-l04"><span>04</span>SkillBank: general skills, task-specific skills, and retrieval</a><a href="#p8-l05" data-nav="p8-l05"><span>05</span>Training: learn to use skills, then let skills and policy evolve together</a><a href="#p8-l06" data-nav="p8-l06"><span>06</span>The headline results on ALFWorld, WebShop and search QA</a><a href="#p8-l07" data-nav="p8-l07"><span>07</span>What each part contributes, and how the library grows</a><a href="#p8-l08" data-nav="p8-l08"><span>08</span>How much depends on the teacher, and the limits the paper states</a></div></div>
 				<div class="nav-group fp"><div class="nav-topic">Paper 3 &middot; OpenClaw-RL</div><div class="nav-list"><a href="#p7-l01" data-nav="p7-l01"><span>01</span>The problem: what happens after each action goes unused</a><a href="#p7-l02" data-nav="p7-l02"><span>02</span>The system: serving, judging and training at the same time</a><a href="#p7-l03" data-nav="p7-l03"><span>03</span>One next state, two signals: a score and a hint</a><a href="#p7-l04" data-nav="p7-l04"><span>04</span>Both signals in one update, inside a loop that keeps serving</a><a href="#p7-l05" data-nav="p7-l05"><span>05</span>Choosing the hint whose teacher stays close to the student</a><a href="#p7-l06" data-nav="p7-l06"><span>06</span>Keeping each distillation step small: weighting and clipping</a><a href="#p7-l07" data-nav="p7-l07"><span>07</span>General agents: a reward for every step, not just the end</a><a href="#p7-l08" data-nav="p7-l08"><span>08</span>Personal agents: how many sessions until the agent adapts</a><a href="#p7-l09" data-nav="p7-l09"><span>09</span>What the ablations show, and the limits the paper states</a></div></div>
 				<div class="nav-group so"><div class="nav-topic">Paper 4 &middot; Hyperagents</div><div class="nav-list"><a href="#p4-l01" data-nav="p4-l01"><span>01</span>The problem: a fixed improver caps what can be improved</a><a href="#p4-l02" data-nav="p4-l02"><span>02</span>The building blocks: task agent, meta agent, hyperagent</a><a href="#p4-l03" data-nav="p4-l03"><span>03</span>How DGM-H runs: a growing archive of self-editing programs</a><a href="#p4-l04" data-nav="p4-l04"><span>04</span>The test bench: a bare starting agent, rivals that each lack one part, four domains</a><a href="#p4-l05" data-nav="p4-l05"><span>05</span>First result: better task agents, and both ingredients are needed</a><a href="#p4-l06" data-nav="p4-l06"><span>06</span>Second result: the improver gets better, and the gain travels to a new domain</a><a href="#p4-l07" data-nav="p4-l07"><span>07</span>What the hyperagents built for themselves, and whether gains add up</a><a href="#p4-l08" data-nav="p4-l08"><span>08</span>Safety, the limits the paper states, and what the evidence does not show</a></div></div>
@@ -1382,7 +1414,7 @@
 <section class="lesson" id="p9-l06" data-topic="p9">
 	<header class="section-head">
 		<span class="section-no">06</span>
-		<div><h3>The main results: <a class="ref" href="https://arxiv.org/html/2512.24601v3#S4.T1" target="_blank" rel="noopener noreferrer" title="Open this place in the paper (arXiv)">Table 1</a>, read observation by observation</h3></div>
+		<div><h3>The main results: Table 1, read observation by observation</h3></div>
 		<a class="anchor" href="#p9-l06" aria-label="Link to this section">#</a>
 	</header>
 	<div class="lesson-grid no-fig">
@@ -6182,7 +6214,7 @@
 						<rect class="box-t" x="475" y="55" width="130" height="56" rx="5" />
 						<text x="540" y="78" text-anchor="middle">d1 … d3</text>
 						<text x="540" y="98" text-anchor="middle">d4 … d6</text>
-						<text x="540" y="165" text-anchor="middle" style="fill:#c0281c;font-size:34px;font-weight:700;font-family:Georgia,serif">?</text>
+						<text x="540" y="165" text-anchor="middle" style="fill:#c0281c;font-size:34px;font-weight:700;font-family:var(--serif)">?</text>
 					</g>
 				</svg>
 				<div class="widget-note" aria-live="polite">
@@ -11558,6 +11590,33 @@
 					return c.textContent.toLowerCase();
 				};
 				const haystack = new Map(sections.map((s) => [s.id, textOf(s)]));
+				const root = document.documentElement,
+					themeBtn = document.getElementById("theme-toggle"),
+					colorMeta = document.querySelector('meta[name="color-scheme"]');
+				function applyTheme(mode, save) {
+					root.dataset.theme = mode;
+					const dark = mode === "dark";
+					if (colorMeta) colorMeta.setAttribute("content", dark ? "dark" : "light");
+					themeBtn.setAttribute("aria-pressed", String(dark));
+					themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+					themeBtn.querySelector(".ti").innerHTML = dark ? "&#9728;" : "&#9790;";
+					themeBtn.querySelector(".tl").textContent = dark ? "Light" : "Dark";
+					if (save) { try { localStorage.setItem("faro-theme", mode); } catch (e) {} }
+				}
+				applyTheme(root.dataset.theme === "dark" ? "dark" : "light", false);
+				themeBtn.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true));
+				const brand = document.getElementById("brand"),
+					topics = [...document.querySelectorAll("article.topic")];
+				let brandText = brand.textContent;
+				function updateBrand() {
+					let cur = null;
+					for (const t of topics) {
+						const r = t.getBoundingClientRect();
+						if (r.top <= 125 && r.bottom > 125) cur = t;
+					}
+					const next = cur ? cur.querySelector("h2").textContent.trim() : brand.dataset.default;
+					if (next !== brandText) { brandText = next; brand.textContent = next; brand.title = next; }
+				}
 				let isOpen = false;
 				function toggle(next, restore = true) {
 					isOpen = next;
@@ -11628,10 +11687,11 @@
 					let active = null;
 					for (const s of sections) { if (s.getBoundingClientRect().top <= 125) active = s; else break; }
 					links.forEach((l) => l.classList.toggle("active", l.dataset.nav === active?.id));
+					updateBrand();
 					queued = false;
 				}
 				function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-				addEventListener("scroll", schedule, { passive: true });
+				addEventListener("scroll", () => { schedule(); updateBrand(); }, { passive: true });
 				addEventListener("resize", schedule);
 				update();
 			})();

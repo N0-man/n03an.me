@@ -42,3 +42,4 @@ parts:
     chapters:
       - file: nvidia/deepstream/Intro_DeepStream
       - file: nvidia/deepstream/tracker
+      - file: nvidia/tao/tao_intro

@@ -54,6 +54,12 @@ jobs:
         run: |
           python publish_html_pages.py html notebooks/_build/html
 
+      # Package the Latent Corpus app at /latent-corpus/ and swap the toolbar's
+      # Download PDF / View Source buttons for its logo + name
+      - name: Add Latent Corpus and brand the toolbar
+        run: |
+          python publish_latent_corpus.py latent-corpus notebooks/_build/html
+
       # Upload the book's HTML as an artifact
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

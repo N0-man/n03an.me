@@ -1873,6 +1873,29 @@ tt {
     width: 20px
 }
 
+/* Latent Corpus link (replaces Download PDF / View Source; injected by publish_latent_corpus.py) */
+.qe-toolbar__inner>ul>li.btn__latent-corpus a {
+    align-items: center;
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap
+}
+
+.qe-toolbar__inner>ul>li.btn__latent-corpus img {
+    display: block;
+    height: 20px;
+    width: 20px
+}
+
+@media (max-width:420px) {
+    .qe-toolbar__inner>ul>li.btn__latent-corpus span {
+        display: none
+    }
+}
+
 @media (max-width:576px) {
 
     .qe-toolbar__inner>ul>li.btn__fullscreen,

@@ -132,6 +132,7 @@ data/
 assets/
   papers/              each paper's main figures `<id>-1.webp`, `<id>-2.svg`... (referenced by the record's "images")
   site/avatar.png      the round avatar (links to https://n03an.me/), generated from avatar/avatar.png
+  latent-corpus-logo.svg   the Latent Corpus logo (same three-node mark as the top bar), standalone and transparent
 ```
 
 Paper record (`data/papers/<id>.json`): required `id` (= file name), `order` (unique number, list position), `arxivId`, `title`, `shortTitle` (graph label), `category` (must exist), `authors` (first 8), `authorCount`, `orgs` (may be `[]`), `submitted` (`YYYY-MM-DD`), `citations`, `paperUrl`, `inherits` (ids of earlier papers), `abstract`, `bibtex`. Optional: `tags`, `summary`, `xLikes`, `pdfPages`, `conference`, `repoUrl`, `projectUrl`, `arxivUrl`, `overview` (markdown), `images` (`[{ src, caption }]`, 1-4 main figures, the first is the lead one).

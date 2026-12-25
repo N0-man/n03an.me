@@ -5,7 +5,7 @@ A config-driven research knowledge graph (3D neural view, 2D cluster, lineage tr
 ## Layout
 - `data/categories.json` — categories (name, color; order = layout order). `data/site.json` — title, default selected paper.
 - `data/papers/<id>.json` — one file per paper (the only thing you change to add content).
-- `assets/papers/` — each paper's real main figures (up to 4: `<id>-1.<ext>`...), referenced by the record's `images` (`[{src, caption}]`). `assets/site/avatar.png` — the round avatar (links to https://n03an.me/), cut from `avatar/avatar.png`; the build copies `assets/site/` into `dist/assets/site/`.
+- `assets/papers/` — each paper's real main figures (up to 4: `<id>-1.<ext>`...), referenced by the record's `images` (`[{src, caption}]`). `assets/latent-corpus-logo.svg` — the standalone logo (not copied to `dist/`). `assets/site/avatar.png` — the round avatar (links to https://n03an.me/), cut from `avatar/avatar.png`; the build copies `assets/site/` into `dist/assets/site/`.
 - `src/template.html`, `src/css/*.css`, `src/js/*.js` — UI source; files are concatenated in file-name order inside one IIFE.
 - `build.mjs` — deterministic build (`tools/lib/corpus.mjs` = schema validation). `dist/` is generated but COMMITTED (a parent-level rule ignores `dist/`; `.gitignore` here re-includes it, so do not remove that).
 - `tools/` — ingestion (`ingest.mjs`, `seed-lspapers.mjs`, `derive-lineage.mjs`; network only here, cached in `.cache/`).

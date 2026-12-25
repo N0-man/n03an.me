@@ -22,3 +22,11 @@ A config-driven research knowledge graph (3D neural view, 2D cluster, lineage tr
 ## Paper record fields
 Required: `id` (= file name), `order` (unique int; list position), `arxivId`, `title`, `shortTitle` (<=30 chars, labels graph nodes), `category` (must exist), `authors` (<=8 names), `authorCount`, `orgs` (may be `[]`), `submitted`, `citations`, `paperUrl`, `inherits` (ids of earlier papers), `abstract`, `bibtex`.
 Optional: `tags`, `summary`, `xLikes`, `pdfPages`, `conference {name, track, site?, url?}`, `repoUrl`, `projectUrl`, `arxivUrl`, `overview` (markdown), `images`.
+
+## Performance rules (Safari / iPhone must stay smooth - these were measured, do not undo them)
+- **All motion is time-based.** Never add "+= 0.01 per frame" or a fixed lerp factor: scale by `frameK` or use `ease(k)` (`src/js/40-canvas.js`). Otherwise a slow device shows slow motion. Tested at 60/30/14 fps.
+- **No per-frame text measuring, stroked text or gradient creation.** Use `textWidth()`, `drawLabelSprite()` and `drawGlow()` (cached bitmaps, snapped to whole device pixels and drawn 1:1). A frame must not call `measureText` / `createRadialGradient` per node (tested).
+- **Do not merge many long curves into one path** (one `beginPath` for ~100 links): it rasterised ~2x slower than separate small strokes. Tiny arcs (pulses) may be batched.
+- **No `backdrop-filter`, `filter: blur`, `mix-blend-mode` or mask on anything over the animating canvas** (Safari re-computes them every frame). Panels are near-opaque instead; the avatar's tinted disc is baked into the PNG (`tools/make-avatar.py`).
+- Do not force layout every frame (`getBoundingClientRect` etc.): `computeOverlays()` is cached and invalidated by resize/class changes.
+- Pixel count is the biggest cost. The adaptive governor (`70-loop.js`) steps down density 2 -> 1.5 -> 1 (and drops star dust / dim glows, never the link pulses) when frames stay slow. It is disabled in tests (`window.__LC_NO_GOVERNOR`).

@@ -6,9 +6,93 @@ const canvas = document.getElementById('main-canvas');
 const ctx = canvas.getContext('2d');
 const tooltipEl = document.getElementById('canvas-tooltip');
 
+// ---- Cached text widths and pre-rendered sprites (glows, labels). Canvas text measuring, text
+// stroking and gradient creation are the slow parts in Safari; each is now done once, not every frame.
+const sprites = new Map();
+function cachedSprite(key, make) {
+  let sp = sprites.get(key);
+  if (!sp) {
+    if (sprites.size > 2500) sprites.clear();
+    sp = make();
+    sprites.set(key, sp);
+  }
+  return sp;
+}
+function spriteCanvas(wCss, hCss) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(wCss * dpr));
+  c.height = Math.max(1, Math.ceil(hCss * dpr));
+  const g = c.getContext('2d');
+  g.scale(dpr, dpr);
+  return { c, g };
+}
+const textWidths = new Map();
+function textWidth(font, text) {
+  const k = font + '|' + text;
+  let w = textWidths.get(k);
+  if (w === undefined) {
+    ctx.font = font;
+    w = ctx.measureText(text).width;
+    textWidths.set(k, w);
+  }
+  return w;
+}
+// soft radial glow behind a node (colour + radius quantised so few sprites exist)
+function drawGlow(color, x, y, radius) {
+  const R = Math.max(4, Math.round(radius));
+  const sp = cachedSprite(`g|${color}|${R}`, () => {
+    const { c, g } = spriteCanvas(R * 2, R * 2);
+    const grad = g.createRadialGradient(R, R, R * 0.07, R, R, R);
+    grad.addColorStop(0, color + 'cc');
+    grad.addColorStop(0.45, color + '33');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(R, R, R, 0, Math.PI * 2);
+    g.fill();
+    return { c };
+  });
+  // native size + whole device pixels => no resampling (the slow, blurry path)
+  const d = sp.c.width / dpr;
+  ctx.drawImage(sp.c, Math.round((x - d / 2) * dpr) / dpr, Math.round((y - d / 2) * dpr) / dpr, d, d);
+}
+// a label (dark halo + text) rendered once and blitted every frame
+function drawLabelSprite(text, cx, baseY, font, color) {
+  const sp = cachedSprite(`l|${font}|${color}|${text}`, () => {
+    const size = parseFloat(/([\d.]+)px/.exec(font)[1]) || 11;
+    const pad = 3;                                   // room for the 1.5 px halo
+    const wCss = Math.ceil(textWidth(font, text) + pad * 2);
+    const hCss = Math.ceil(size * 1.3 + pad * 2);
+    const base = pad + size * 0.98;
+    const { c, g } = spriteCanvas(wCss, hCss);
+    g.font = font;
+    g.textAlign = 'center';
+    g.lineJoin = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(7, 9, 15, 0.85)';
+    g.strokeText(text, wCss / 2, base);
+    g.fillStyle = color;
+    g.fillText(text, wCss / 2, base);
+    return { c, wCss, hCss, base };
+  });
+  ctx.drawImage(sp.c, Math.round((cx - sp.wCss / 2) * dpr) / dpr, Math.round((baseY - sp.base) * dpr) / dpr, sp.c.width / dpr, sp.c.height / dpr);
+}
+
 let stageW = 800;
 let stageH = 600;
 let animTime = 0;
+
+// ---- Frame timing: every animation is driven by real elapsed time, not by "one step per frame",
+// so a slower device (or Safari / Low Power Mode at 30 fps) shows the SAME speed, just less smooth.
+let frameDt = 1 / 60;       // seconds since the previous frame
+let frameK = 1;             // the same, in units of one 60 fps frame
+const ease = k => 1 - Math.pow(1 - k, frameK);   // per-60fps-frame easing factor -> frame-rate independent
+
+// ---- Render quality, lowered automatically when the device cannot keep up (see governor in 70-loop.js)
+let renderQuality = 0;      // 0 full | 1 lighter (pixel density 1.5, no star dust / dim glows) | 2 lightest (density 1)
+const DPR_CAP = [2, 1.5, 1];
+let dpr = 1;
+let LABEL_LOG = null;       // tests set an array here to observe every label that is drawn
 let screenNodesCache = []; // For accurate hit testing across all 3 views
 
 // Auto-fit: scale the world so the whole graph fits the stage on any screen.
@@ -46,7 +130,9 @@ function resizeCanvas() {
   const rect = stageEl.getBoundingClientRect();
   stageW = Math.max(1, Math.floor(rect.width));
   stageH = Math.max(1, Math.floor(rect.height));
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const newDpr = Math.min(window.devicePixelRatio || 1, DPR_CAP[renderQuality]);
+  if (newDpr !== dpr) sprites.clear();              // cached sprites are rendered at the old pixel density
+  dpr = newDpr;
   canvas.width = Math.floor(stageW * dpr);
   canvas.height = Math.floor(stageH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -90,18 +176,16 @@ function project3D(x, y, z) {
   };
 }
 
-// Greedy label placement: labels are drawn in priority order and skipped when they would
+// Greedy label placement: labels are placed in priority order and skipped when they would
 //  - overlap one already placed, or a reserved rectangle (control overlays, axis labels),
-//  - cover a "blocker" disc (a nearer node in 3D, a highlighted node anywhere),
+//  - cover a blocking disc (opts.discs: highlighted nodes always block, other nodes only when nearer in 3D),
 //  - leave the stage (strict mode: no nudging, so off-screen nodes never pile labels up on the edges).
 function createLabelPlacer(reserved) {
   const rects = reserved ? reserved.slice() : [];
   const M = 5;
   return function place(text, cx, baseY, font, color, opts) {
     const strict = !opts || opts.strict !== false;
-    const blockers = opts && opts.blockers;
-    ctx.font = font;
-    const w = ctx.measureText(text).width;
+    const w = textWidth(font, text);
     const size = parseFloat(/([\d.]+)px/.exec(font)[1]) || 11;
     const r = { x0: cx - w / 2 - 3, x1: cx + w / 2 + 3, y0: baseY - size * 0.95, y1: baseY + size * 0.32 };
     if (strict) {
@@ -116,22 +200,22 @@ function createLabelPlacer(reserved) {
       const o = rects[i];
       if (r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0) return false;
     }
-    if (blockers) {
-      for (let i = 0; i < blockers.length; i++) {
-        const b = blockers[i];
-        const nx = Math.max(r.x0, Math.min(b.x, r.x1));
-        const ny = Math.max(r.y0, Math.min(b.y, r.y1));
-        if (Math.hypot(nx - b.x, ny - b.y) < b.r) return false;
+    const discs = opts && opts.discs;
+    if (discs) {
+      const selfDepth = (opts.selfDepth || 1) * 1.03;
+      for (let i = 0; i < discs.length; i++) {
+        const b = discs[i];
+        if (b.item === opts.self) continue;
+        if (!b.hl && !(b.depth > selfDepth)) continue;     // a farther node never hides a label
+        const nx = b.x < r.x0 ? r.x0 : (b.x > r.x1 ? r.x1 : b.x);
+        const ny = b.y < r.y0 ? r.y0 : (b.y > r.y1 ? r.y1 : b.y);
+        const dx = nx - b.x, dy = ny - b.y;
+        if (dx * dx + dy * dy < b.r * b.r) return false;
       }
     }
     rects.push(r);
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(7, 9, 15, 0.85)';
-    ctx.lineJoin = 'round';
-    ctx.strokeText(text, cx, baseY);
-    ctx.fillStyle = color;
-    ctx.fillText(text, cx, baseY);
+    if (LABEL_LOG) LABEL_LOG.push({ t: text, x0: cx - w / 2, x1: cx + w / 2, y: baseY, size, fill: color });
+    drawLabelSprite(text, cx, baseY, font, color);
     return true;
   };
 }

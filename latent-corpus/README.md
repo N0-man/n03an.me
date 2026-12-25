@@ -161,6 +161,10 @@ tests/behavior.mjs            end-to-end browser test
 .claude/skills, .claude/agents  add-paper, add-category, build-and-verify, paper-ingestor
 ```
 
+## Performance (Safari / iPhone)
+
+The page is built to stay smooth on phones and Safari: all animation is **time-based** (an orbit, link pulse or the sphere -> helix morph takes the same wall-clock time at 60, 30 or 14 fps), labels and glows are cached bitmaps, nothing blurs or blends over the canvas, and an **adaptive quality governor** lowers the canvas pixel density (2 -> 1.5 -> 1) if frames stay slow - link pulses always keep flowing. Measured under a 6x CPU throttle (a phone-class CPU) the 3D view went from 14 fps to ~56 fps, the cluster 43 -> 59, the tree 33 -> 43. The rules that keep it that way are in `CLAUDE.md`; the browser test guards them (no per-frame text measuring / gradients, speed independent of frame rate).
+
 ## Troubleshooting
 
 - **`Validation failed`** - the message names the file and field. Typical: unknown category (add it first), duplicate `order`, a lineage id that no longer exists.

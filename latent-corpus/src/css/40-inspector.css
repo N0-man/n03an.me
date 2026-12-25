@@ -244,8 +244,7 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   border-radius: 8px;
   cursor: pointer;
   z-index: 2;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 .car-nav:hover { background: rgba(30, 41, 59, 0.95); }

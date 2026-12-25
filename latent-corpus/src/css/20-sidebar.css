@@ -127,8 +127,7 @@
   position: absolute;
   inset: 0;
   background: rgba(4, 6, 11, 0.55);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;

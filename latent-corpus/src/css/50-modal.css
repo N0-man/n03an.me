@@ -2,9 +2,8 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 11, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 6, 11, 0.93);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   display: none;
   align-items: center;
   justify-content: center;

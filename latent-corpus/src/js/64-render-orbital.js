@@ -19,8 +19,8 @@ PAPERS.forEach((p, idx) => {
 });
 
 function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants) {
-  orbitalCam.zoom += (orbitalCam.targetZoom - orbitalCam.zoom) * 0.14;
-  if (!state.orbitalPaused) orbitalAngle += 0.004 * state.orbitalSpeed;
+  orbitalCam.zoom += (orbitalCam.targetZoom - orbitalCam.zoom) * ease(0.14);
+  if (!state.orbitalPaused) orbitalAngle += 0.004 * state.orbitalSpeed * frameK;
   const angle0 = orbitalAngle + orbitalCam.spin;
   screenNodesCache = [];
 
@@ -102,8 +102,9 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
   activeList.forEach(p => {
     const tgt = targets.get(p.id);
     const pos = orbitalNodePos[p.id];
-    pos.x += (tgt.tx - pos.x) * 0.12;
-    pos.y += (tgt.ty - pos.y) * 0.12;
+    const k = ease(0.12);
+    pos.x += (tgt.tx - pos.x) * k;
+    pos.y += (tgt.ty - pos.y) * k;
     const zk = Math.min(1.25, orbitalCam.zoom);
     const r = tgt.role === 'sun'
       ? Math.max(12, 15 * zk)
@@ -164,13 +165,7 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
       ctx.arc(item.sx, item.sy, item.r * 3.6 * pulse, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const g = ctx.createRadialGradient(item.sx, item.sy, 1, item.sx, item.sy, item.r * 2.2);
-      g.addColorStop(0, color + 'aa');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(item.sx, item.sy, item.r * 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlow(color, item.sx, item.sy, item.r * 2.2);
     }
     if (isHov || isSun) {
       ctx.strokeStyle = '#ffffff';
@@ -190,7 +185,7 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
   //    and only if the dot is big enough for its text. Overlap-free, Sun first.
   const place = createLabelPlacer(overlays);
   ctx.save();
-  const highlighted = screenNodesCache.filter(it => it.role !== 'peer').map(it => ({ x: it.sx, y: it.sy, r: it.r * 1.4 + 3, item: it }));
+  const highlighted = screenNodesCache.filter(it => it.role !== 'peer').map(it => ({ x: it.sx, y: it.sy, r: it.r * 1.4 + 3, item: it, depth: 1, hl: true }));
   const order = [...screenNodesCache].sort((a, b) => {
     const rank = it => (it.role === 'sun' ? 0 : it.paper.id === state.hoveredId ? 1 : it.role === 'peer' ? 3 : 2);
     return rank(a) - rank(b) || b.paper.citations - a.paper.citations;
@@ -206,9 +201,8 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
     const font = `${isSun || isHov ? '600' : '500'} ${size}px -apple-system, Inter, sans-serif`;
     const color = isSun ? '#ffffff' : (item.role === 'anc' ? '#fde68a' : (item.role === 'desc' ? '#a5f3fc' : '#8b99b1'));
     ctx.globalAlpha = peer ? 0.8 : 1;
-    ctx.font = font;
-    const w = ctx.measureText(p.shortTitle).width;
-    placeAround(place, p.shortTitle, item, w, font, color, { strict: peer, blockers: peer ? highlighted : undefined });
+    const w = textWidth(font, p.shortTitle);
+    placeAround(place, p.shortTitle, item, w, font, color, { strict: peer, discs: peer ? highlighted : undefined, self: item, selfDepth: 1 });
   });
   ctx.restore();
 

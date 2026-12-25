@@ -20,7 +20,7 @@ const synByKey = new Map(synapses.map(s => [s.from + '>' + s.to, s]));
 function advanceSyn(from, to) {
   const syn = synByKey.get(from + '>' + to);
   if (!syn) return 0.5;
-  syn.t = (syn.t + syn.speed) % 1;
+  syn.t = (syn.t + syn.speed * frameK) % 1;
   return syn.t;
 }
 
@@ -53,9 +53,17 @@ function bottomInset() {
 }
 
 // Rectangles (stage coordinates) of the floating controls that sit on top of the canvas.
-// Labels keep clear of them. Recomputed once per frame by renderFrame().
+// Labels keep clear of them. Measuring forces a layout, which is slow in Safari, so it is only
+// redone when something that can move them changed (resize, a panel/drawer/pill class change)
+// and otherwise at most a few times per second.
 let overlays = [];
+let overlaysDirty = true;
+let overlaysAt = -1e9;
 function computeOverlays() {
+  const now = performance.now();
+  if (!overlaysDirty && now - overlaysAt < 500) return;
+  overlaysDirty = false;
+  overlaysAt = now;
   const out = [];
   const sr = stageEl.getBoundingClientRect();
   const add = el => {
@@ -69,4 +77,11 @@ function computeOverlays() {
   add(document.getElementById('bottom-hud'));
   add(document.getElementById('site-logo'));
   overlays = out;
+}
+const markOverlaysDirty = () => { overlaysDirty = true; };
+window.addEventListener('resize', markOverlaysDirty);
+window.addEventListener('orientationchange', markOverlaysDirty);
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver(markOverlaysDirty).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(markOverlaysDirty).observe(stageEl, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
 }

@@ -217,7 +217,7 @@
   .flow-toggle { width: 34px; padding: 0; justify-content: center; height: 34px; }
   .pill-hint { display: none; }
   .site-logo { width: 46px; height: 46px; right: 14px; bottom: calc(18px + var(--sab)); }
-  .logo-glow { inset: -10px; }
+  .logo-glow { inset: -14px; }
 }
 @media (max-width: 419px) { .brand-mark { display: none; } }
 @media (pointer: coarse) { .flow-toggle { min-height: 40px; } }

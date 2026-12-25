@@ -179,9 +179,14 @@ async function scenario(win, doc, out, P, sleep) {
   {
     const proto = win.CanvasRenderingContext2D.prototype;
     const names = new Set(win.__lc.shortTitles);
-    const origFill = proto.fillText, origArc = proto.arc;
+    const origFill = proto.fillText, origArc = proto.arc, origMeasure = proto.measureText, origGrad = proto.createRadialGradient, origStroke = proto.strokeText;
     let rec = [], dimPulses = 0;
+    const calls = { measure: 0, gradient: 0, strokeText: 0, fillText: 0 };
+    proto.measureText = function (...a) { calls.measure++; return origMeasure.apply(this, a); };
+    proto.createRadialGradient = function (...a) { calls.gradient++; return origGrad.apply(this, a); };
+    proto.strokeText = function (...a) { calls.strokeText++; return origStroke.apply(this, a); };
     proto.fillText = function (t, x, y, ...a) {
+      calls.fillText++;
       const w = this.measureText(t).width;
       const size = parseFloat(/([\d.]+)px/.exec(this.font)[1]);
       const x0 = this.textAlign === 'left' ? x : x - w / 2;
@@ -191,8 +196,12 @@ async function scenario(win, doc, out, P, sleep) {
     proto.arc = function (x, y, r, ...a) { if (r >= 1.45 && r <= 1.65) dimPulses++; return origArc.call(this, x, y, r, ...a); };
     const R0 = rect();
     const measure = () => {
-      rec = []; dimPulses = 0; win.__lc.frame();
-      const lab = rec.filter(r => r.name);
+      win.__lc.frame();                                   // warm-up frame: builds the label / glow caches
+      rec = []; dimPulses = 0; Object.keys(calls).forEach(k => { calls[k] = 0; });
+      win.__lc.labelLog = [];
+      win.__lc.frame();                                   // the frame we observe
+      const lab = win.__lc.labelLog.filter(r => names.has(r.t));
+      win.__lc.labelLog = null;
       const nodes = win.__lc.nodes();
       // rules for always-on labels
       const edge = lab.filter(r => r.x0 < -1 || r.x1 > R0.width + 1 || r.y < 0 || r.y > R0.height + 1).length;
@@ -208,7 +217,7 @@ async function scenario(win, doc, out, P, sleep) {
           if (Math.hypot(nx - o.sx, ny - o.sy) < o.r * 1.1) depth++;
         });
       });
-      return { labels: new Set(lab.map(r => r.t)).size, pulses: dimPulses, edge, tiny, depth, months: rec.filter(r => /^[A-Z][a-z]{2} \d{4}$/.test(r.t)).length };
+      return { labels: new Set(lab.map(r => r.t)).size, pulses: dimPulses, edge, tiny, depth, calls: { ...calls }, months: rec.filter(r => /^[A-Z][a-z]{2} \d{4}$/.test(r.t)).length };
     };
     for (const view of ['neural3d', 'cluster2d', 'tree2d', 'orbital']) {
       await click(`.seg-btn[data-view="${view}"]`, 300);
@@ -231,7 +240,7 @@ async function scenario(win, doc, out, P, sleep) {
       out.flow.panned[`${view}${dx < 0 ? '-left' : '-right'}`] = m;
     }
     await click('#hud-reset', 300);
-    proto.fillText = origFill; proto.arc = origArc;
+    proto.fillText = origFill; proto.arc = origArc; proto.measureText = origMeasure; proto.createRadialGradient = origGrad; proto.strokeText = origStroke;
     // the toggle itself: next to search, default on, click + "L" key flip it
     const btn = $('#btn-flow');
     out.flow.toggle = {
@@ -286,14 +295,17 @@ async function scenario(win, doc, out, P, sleep) {
       }
       return Math.max(...Object.keys(lo).map(id => hi[id] - lo[id]));
     };
-    // wait until the camera has finished easing so only the bob is left to measure
-    for (let i = 0; i < 60; i++) {
-      const snap = () => Object.fromEntries(win.__lc.nodes().map(n => [n.id, n.sy]));
-      const a = snap(); await wait(120); const b = snap();
-      if (Object.keys(a).every(id => Math.abs(a[id] - b[id]) < 3)) break;   // the bob itself is at most a few px
-    }
+    // Freeze the bob (Drift 0) and wait until the camera and the node easing are completely at rest,
+    // so that only the bob is left to measure once Drift is turned back up.
     const dS = $('#drift-slider');
     out.dims.driftDefault = { state: win.__lc.state.drift, label: $('#drift-val').textContent };
+    dS.value = 0; dS.dispatchEvent(new win.Event('input'));
+    for (let i = 0; i < 120; i++) {
+      const snap = () => Object.fromEntries(win.__lc.nodes().map(n => [n.id, n.sy]));
+      const a = snap(); await wait(120); const b = snap();
+      if (Object.keys(a).every(id => Math.abs(a[id] - b[id]) < 0.05)) break;
+    }
+    dS.value = 50; dS.dispatchEvent(new win.Event('input')); await wait(60);       // back to the default (50%)
     const half = await bobRange();                       // the default (50%)
     dS.value = 100; dS.dispatchEvent(new win.Event('input')); await wait(60);
     const full = await bobRange();
@@ -324,6 +336,37 @@ async function scenario(win, doc, out, P, sleep) {
     chip.click(); await wait(5400);
     out.dims.closesWhenIdle = hidden();
     await click('#hud-reset', 300);
+  }
+
+  // Motion speed must not depend on the frame rate (a slow device - Safari, iPhone, Low Power Mode - must
+  // show the same speed, just less smooth). Same simulated second at 60, 30 and 14 fps must end in the same state.
+  out.timing = {};
+  {
+    const lc = win.__lc;
+    await click('.seg-btn[data-view="neural3d"]', 400);
+    lc.state.autoOrbit = true;
+    const spin = (n, dt) => { const r0 = lc.cam3d.rotY; for (let i = 0; i < n; i++) lc.tick(dt); return lc.cam3d.rotY - r0; };
+    out.timing.orbit = { fps60: spin(60, 1 / 60), fps30: spin(30, 1 / 30), fps14: spin(14, 1 / 14) };
+    // sphere -> helix: how much of the distance to the target is left after half a second
+    const left = (n, dt) => {
+      $('.proj-btn[data-proj="sphere"]').click();
+      for (let i = 0; i < 500; i++) lc.tick(1 / 60);
+      $('.proj-btn[data-proj="helix"]').click();
+      const nd = lc.node3d('meta-harness');
+      const d = () => Math.hypot(nd.x - nd.tx, nd.y - nd.ty, nd.z - nd.tz);
+      const d0 = d();
+      for (let i = 0; i < n; i++) lc.tick(dt);
+      return d() / d0;
+    };
+    out.timing.easing = { fps60: left(30, 1 / 60), fps30: left(15, 1 / 30), fps14: left(7, 1 / 14) };
+    $('.proj-btn[data-proj="sphere"]').click();
+    for (let i = 0; i < 500; i++) lc.tick(1 / 60);
+    // Orbital Well ring spin
+    await click('.seg-btn[data-view="orbital"]', 300);
+    const ang = (n, dt) => { const a0 = lc.orbitalAngle; for (let i = 0; i < n; i++) lc.tick(dt); return lc.orbitalAngle - a0; };
+    out.timing.ring = { fps60: ang(60, 1 / 60), fps30: ang(30, 1 / 30), fps14: ang(14, 1 / 14) };
+    await click('.seg-btn[data-view="neural3d"]', 300);
+    out.timing.quality = lc.quality;
   }
 
   out.views = {};
@@ -554,7 +597,7 @@ const scenario = ${scenario.toString()};
   const out = {};
   try {
     const src = await (await fetch('latent_corpus.html')).text();
-    const inject = '<script>window.__errs=[];addEventListener("error",e=>__errs.push(String(e.message)));addEventListener("unhandledrejection",e=>__errs.push("unhandled: "+e.reason))<\\/script>';
+    const inject = '<script>window.__LC_NO_GOVERNOR=true;window.__errs=[];addEventListener("error",e=>__errs.push(String(e.message)));addEventListener("unhandledrejection",e=>__errs.push("unhandled: "+e.reason))<\\/script>';
     const f = document.getElementById('f');
     f.srcdoc = src.replace('<head>', '<head>' + inject);
     await new Promise(r => f.addEventListener('load', r, { once: true }));
@@ -605,6 +648,10 @@ function evaluate(vp, out, content) {
     add(`${view}: labels on shows clearly more labels than off`, f && f.on.labels >= f.off.labels + 8, JSON.stringify(f));
     add(`${view}: no label hangs off the edge, none is smaller than its node allows`, f && f.on.edge === 0 && f.on.tiny === 0, JSON.stringify(f && f.on));
   }
+  for (const view of ['neural3d', 'cluster2d', 'tree2d', 'orbital']) {
+    const c = fl[view] && fl[view].on.calls;
+    add(`${view}: a frame does no text measuring and creates no per-node gradients (cached sprites; this is what keeps Safari/iPhone fast)`, c && c.measure <= 12 && c.gradient <= 2 && c.fillText <= 40 && c.strokeText <= 40, JSON.stringify(c));
+  }
   add('neural3d: a background label never sits over a nearer node (depth order respected)', fl.neural3d && fl.neural3d.on.depth === 0, JSON.stringify(fl.neural3d && fl.neural3d.on));
   for (const [k, m] of Object.entries(fl.panned || {})) {
     add(`${k}: panned away, off-screen nodes leave no labels stacked on the edges`, m.edge === 0 && m.tiny === 0, JSON.stringify(m));
@@ -616,6 +663,14 @@ function evaluate(vp, out, content) {
   }
   add('labels toggle sits next to search and defaults to on', fl.toggle && fl.toggle.afterSearch && fl.toggle.defaultOn, JSON.stringify(fl.toggle));
   add('labels toggle flips by click and by the L key', fl.toggle && fl.toggle.clickOff && fl.toggle.keyOn, JSON.stringify(fl.toggle));
+
+  // ---- speed independent of frame rate
+  const tm = out.timing || {};
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  add('auto-orbit turns the same amount in one second at 60, 30 and 14 fps', tm.orbit && tm.orbit.fps60 > 0.1 && near(tm.orbit.fps30, tm.orbit.fps60, 0.004) && near(tm.orbit.fps14, tm.orbit.fps60, 0.004), JSON.stringify(tm.orbit));
+  add('sphere -> helix transition progresses at the same speed at 60, 30 and 14 fps', tm.easing && tm.easing.fps60 > 0 && tm.easing.fps60 < 0.9 && near(tm.easing.fps30, tm.easing.fps60, 0.02) && near(tm.easing.fps14, tm.easing.fps60, 0.02), JSON.stringify(tm.easing));
+  add('Orbital Well rings spin at the same speed at 60, 30 and 14 fps', tm.ring && tm.ring.fps60 > 0.1 && near(tm.ring.fps30, tm.ring.fps60, 0.004) && near(tm.ring.fps14, tm.ring.fps60, 0.004), JSON.stringify(tm.ring));
+  add('quality governor stays at full quality during the tests', tm.quality === 0, String(tm.quality));
 
   // ---- 3D sliders panel
   const dm = out.dims || {};

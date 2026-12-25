@@ -30,9 +30,8 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  background: rgba(13, 17, 26, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(13, 17, 26, 0.95);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
@@ -103,9 +102,8 @@
   max-width: min(280px, calc(100% - 24px));
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: rgba(13, 17, 26, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(13, 17, 26, 0.97);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
   opacity: 0;
@@ -127,9 +125,8 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(13, 17, 26, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(13, 17, 26, 0.95);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   border-radius: 99px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
@@ -166,8 +163,8 @@
   white-space: nowrap;
 }
 
-/* Site link: round avatar bottom-right of the stage. A tinted disc (the drawing's white
-   background multiplies into it) inside a thin layered halo, plus a very slow soft glow. */
+/* Site link: round avatar bottom-right of the stage. The tinted disc is baked into the PNG (no blend
+   modes at runtime); around it a thin layered ring and one very slow, soft glow (opacity/transform only). */
 .site-logo {
   position: absolute;
   right: 20px;
@@ -177,21 +174,8 @@
   border-radius: 50%;
   z-index: 14;
   display: block;
-  isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.25s ease;
-}
-.logo-disc {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 32%, #f4f8fd 0%, #dbe6f4 62%, #bccbe3 100%);
-  box-shadow:
-    0 0 0 1.5px rgba(125, 211, 252, 0.55),      /* crisp inner ring */
-    0 0 0 5px rgba(129, 140, 248, 0.16),        /* soft second ring */
-    0 0 20px 2px rgba(56, 189, 248, 0.28),      /* gentle bloom */
-    0 8px 18px rgba(0, 0, 0, 0.5);
-  transition: box-shadow 0.25s ease;
 }
 .site-logo img {
   position: relative;
@@ -199,24 +183,27 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: contain;
   display: block;
-  mix-blend-mode: multiply;           /* white paper becomes the disc colour, the line art stays */
+  box-shadow:
+    0 0 0 1.5px rgba(125, 211, 252, 0.55),      /* crisp inner ring */
+    0 0 0 5px rgba(129, 140, 248, 0.16),        /* soft second ring */
+    0 8px 18px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.25s ease;
 }
 .logo-glow {
   position: absolute;
-  inset: -14px;
+  inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(129, 140, 248, 0.26) 50%, rgba(129, 140, 248, 0) 74%);
-  filter: blur(8px);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, rgba(129, 140, 248, 0.24) 38%, rgba(129, 140, 248, 0.08) 58%, rgba(129, 140, 248, 0) 70%);
   opacity: 0.45;
   animation: logo-breathe 8s ease-in-out infinite;
   pointer-events: none;
-  z-index: -1;
+  will-change: opacity, transform;
+  z-index: 0;
 }
 .site-logo:hover { transform: scale(1.05); }
-.site-logo:hover .logo-disc, .site-logo:focus-visible .logo-disc {
-  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.9), 0 0 0 6px rgba(129, 140, 248, 0.26), 0 0 26px 4px rgba(56, 189, 248, 0.4), 0 8px 18px rgba(0, 0, 0, 0.5);
+.site-logo:hover img, .site-logo:focus-visible img {
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.9), 0 0 0 6px rgba(129, 140, 248, 0.26), 0 8px 18px rgba(0, 0, 0, 0.5);
 }
 .site-logo:hover .logo-glow { opacity: 0.8; }
 .site-logo:focus-visible { outline: none; }
@@ -244,9 +231,8 @@
   z-index: 16;
   width: 152px;
   padding: 12px 12px 10px;
-  background: rgba(13, 17, 26, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(13, 17, 26, 0.97);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
@@ -262,7 +248,7 @@
   left: calc(var(--arrow-x, 50%) - 6px);
   width: 10px;
   height: 10px;
-  background: rgba(13, 17, 26, 0.94);
+  background: rgba(13, 17, 26, 0.97);
   border-left: 1px solid var(--border-strong);
   border-top: 1px solid var(--border-strong);
   transform: rotate(45deg);

@@ -1,8 +1,10 @@
 /* ============================================================
    8. MAIN ANIMATION LOOP
    ============================================================ */
-function renderFrame() {
-  animTime += 0.016;
+function renderFrame(dt = 1 / 60) {
+  frameDt = dt;
+  frameK = dt * 60;            // 1 at 60 fps, 2 at 30 fps ...: every animation scales by this
+  animTime += dt;
   computeOverlays();
   ctx.clearRect(0, 0, stageW, stageH);
 
@@ -24,7 +26,32 @@ function renderFrame() {
   }
 }
 
-function loop() {
+/* Adaptive quality ("governor"). If frames keep taking > ~19 ms (under ~52 fps) the device cannot keep
+   up: step down one level (1: pixel density 1.5, no star dust / dim glows; 2: pixel density 1).
+   Link pulses stay on at every level. Motion speed is unaffected because every animation is
+   time-based; this only buys smoothness back.
+   It only ever steps down and never runs in the automated tests (window.__LC_NO_GOVERNOR). */
+let govEma = 1 / 60;
+let govSlowFrames = 0;
+let govLastChange = 0;
+function governor(rawDt, now) {
+  if (window.__LC_NO_GOVERNOR || renderQuality >= 2 || rawDt > 0.25) return;   // > 250 ms = tab was hidden, ignore
+  govEma += (rawDt - govEma) * 0.08;
+  govSlowFrames = govEma > 0.019 ? govSlowFrames + 1 : 0;
+  if (govSlowFrames > 60 && now - govLastChange > 2000) {
+    renderQuality++;
+    govLastChange = now;
+    govSlowFrames = 0;
+    govEma = 1 / 60;
+    resizeCanvas();            // re-allocates the canvas at the lower pixel density
+  }
+}
+
+let lastFrameTs = 0;
+function loop(ts) {
   requestAnimationFrame(loop);
-  renderFrame();
+  const raw = lastFrameTs ? (ts - lastFrameTs) / 1000 : 1 / 60;
+  lastFrameTs = ts;
+  governor(raw, ts);
+  renderFrame(clamp(raw, 1 / 240, 0.1));     // never leap more than 100 ms at once (tab switches, long GC pauses)
 }

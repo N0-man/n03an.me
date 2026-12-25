@@ -30,7 +30,7 @@ function screenToWorld2D(sx, sy) {
 }
 
 function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
-  cam2d.zoom += (cam2d.targetZoom - cam2d.zoom) * 0.16;
+  cam2d.zoom += (cam2d.targetZoom - cam2d.zoom) * ease(0.16);
   const posMap = state.view === 'cluster2d' ? nodeCluster2D : nodeTree2D;
   const s = scale2D();
 
@@ -64,11 +64,12 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
 
       // the name follows its cluster but never piles up on the edge once the cluster is panned away
       if (sc.sx > 0 && sc.sx < stageW && sc.sy - r - 6 > 14 && sc.sy - r - 6 < stageH - 4) {
-        const fs = clamp(10.5 * Math.sqrt(s / 0.5), 9, 13);
-        ctx.font = `600 ${fs}px -apple-system, Inter, sans-serif`;
+        const fs = Math.round(clamp(10.5 * Math.sqrt(s / 0.5), 9, 13) * 2) / 2;
+        const font = `600 ${fs}px -apple-system, Inter, sans-serif`;
+        ctx.font = font;
         ctx.fillStyle = c.color + 'dd';
         ctx.textAlign = 'center';
-        const tw = ctx.measureText(c.name).width;
+        const tw = textWidth(font, c.name);
         ctx.fillText(c.name, clamp(sc.sx, tw / 2 + 6, stageW - tw / 2 - 6), sc.sy - r - 6);
       }
       ctx.restore();
@@ -108,7 +109,11 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     screenNodesCache.push(item);
   });
 
-  // Curved Inheritance Arrows
+  // Curved inheritance links with arrowheads and travelling impulses. Geometry first. Each link and
+  // arrowhead is drawn as its own small path on purpose: measured, one combined path of ~100 long curves
+  // rasterises far slower than separate strokes. The tiny dim pulses are batched into one fill (cheap).
+  const isTree = state.view === 'tree2d';
+  const dimLinks = [], hiLinks = [];
   visible.forEach(child => {
     const b = proj2D.get(child.id);
     if (!b) return;
@@ -120,62 +125,70 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
       const isAnc = focusId && ((child.id === focusId && ancestors.has(pid)) || (ancestors.has(child.id) && ancestors.has(pid)));
       const isDesc = focusId && ((pid === focusId && descendants.has(child.id)) || (descendants.has(pid) && descendants.has(child.id)));
 
-      let stroke = 'rgba(100, 116, 139, 0.32)';
-      let lw = 1.2;
-      let pulse = PULSE_DIM;
-      if (focusId) {
-        if (isAnc) { stroke = '#f59e0b'; lw = 2.2; pulse = '#fde68a'; }
-        else if (isDesc) { stroke = '#22d3ee'; lw = 2.2; pulse = '#a5f3fc'; }
-        else {
-          const d = dimEdge({ stroke: 'rgba(100, 116, 139, 0.26)', lw: 1 });
-          stroke = d.stroke; lw = d.lw; pulse = d.pulse;
-        }
-      }
-
-      ctx.save();
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy);
       let cpX, cpY;
-      if (state.view === 'tree2d') {
+      if (isTree) {
         cpX = (a.sx + b.sx) / 2;
         cpY = (a.sy + b.sy) / 2;
-        ctx.bezierCurveTo(a.sx, cpY, b.sx, cpY, b.sx, b.sy);
       } else {
-        const mx = (a.sx + b.sx) / 2;
-        const my = (a.sy + b.sy) / 2;
         const dx = b.sx - a.sx;
         const dy = b.sy - a.sy;
         const d = Math.hypot(dx, dy) || 1;
-        cpX = mx - (dy / d) * Math.min(28, d * 0.14);
-        cpY = my + (dx / d) * Math.min(28, d * 0.14);
-        ctx.quadraticCurveTo(cpX, cpY, b.sx, b.sy);
+        cpX = (a.sx + b.sx) / 2 - (dy / d) * Math.min(28, d * 0.14);
+        cpY = (a.sy + b.sy) / 2 + (dx / d) * Math.min(28, d * 0.14);
       }
-      ctx.stroke();
-
-      // Impulse travelling parent -> child along the link
-      if (pulse) {
-        const t = advanceSyn(pid, child.id);
-        const pt = state.view === 'tree2d'
-          ? cubicPoint(a.sx, a.sy, a.sx, cpY, b.sx, cpY, b.sx, b.sy, t)
-          : quadPoint(a.sx, a.sy, cpX, cpY, b.sx, b.sy, t);
-        drawPulse(pt, pulse, (isAnc || isDesc) ? 2.6 : 1.5);
-      }
-
-      // Small arrowhead near target
+      // arrowhead near the target
       const angle = Math.atan2(b.sy - cpY, b.sx - cpX);
       const tipX = b.sx - Math.cos(angle) * (b.r + 3);
       const tipY = b.sy - Math.sin(angle) * (b.r + 3);
-      ctx.fillStyle = stroke;
-      ctx.beginPath();
-      ctx.moveTo(tipX, tipY);
-      ctx.lineTo(tipX - Math.cos(angle - 0.45) * 6, tipY - Math.sin(angle - 0.45) * 6);
-      ctx.lineTo(tipX - Math.cos(angle + 0.45) * 6, tipY - Math.sin(angle + 0.45) * 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      const e = {
+        ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy, cpX, cpY,
+        tipX, tipY,
+        w1x: tipX - Math.cos(angle - 0.45) * 6, w1y: tipY - Math.sin(angle - 0.45) * 6,
+        w2x: tipX - Math.cos(angle + 0.45) * 6, w2y: tipY - Math.sin(angle + 0.45) * 6,
+        t: advanceSyn(pid, child.id)
+      };
+      if (isAnc) { e.stroke = '#f59e0b'; e.color = '#fde68a'; hiLinks.push(e); }
+      else if (isDesc) { e.stroke = '#22d3ee'; e.color = '#a5f3fc'; hiLinks.push(e); }
+      else dimLinks.push(e);
     });
+  });
+  const dimLook = focusId
+    ? dimEdge({ stroke: 'rgba(100, 116, 139, 0.26)', lw: 1 })
+    : { stroke: 'rgba(100, 116, 139, 0.32)', lw: 1.2, pulse: PULSE_DIM };
+  const tracePath = e => {
+    ctx.moveTo(e.ax, e.ay);
+    if (isTree) ctx.bezierCurveTo(e.ax, e.cpY, e.bx, e.cpY, e.bx, e.by);
+    else ctx.quadraticCurveTo(e.cpX, e.cpY, e.bx, e.by);
+  };
+  const pulseAt = e => (isTree
+    ? cubicPoint(e.ax, e.ay, e.ax, e.cpY, e.bx, e.cpY, e.bx, e.by, e.t)
+    : quadPoint(e.ax, e.ay, e.cpX, e.cpY, e.bx, e.by, e.t));
+  const arrow = e => { ctx.moveTo(e.tipX, e.tipY); ctx.lineTo(e.w1x, e.w1y); ctx.lineTo(e.w2x, e.w2y); ctx.closePath(); };
+
+  // dim links (separate small strokes), then all their pulses in one fill
+  ctx.strokeStyle = dimLook.stroke;
+  ctx.lineWidth = dimLook.lw;
+  dimLinks.forEach(e => { ctx.beginPath(); tracePath(e); ctx.stroke(); });
+  ctx.fillStyle = dimLook.stroke;
+  dimLinks.forEach(e => { ctx.beginPath(); arrow(e); ctx.fill(); });
+  {
+    ctx.fillStyle = PULSE_DIM;
+    ctx.beginPath();
+    dimLinks.forEach(e => { const p = pulseAt(e); ctx.moveTo(p.x + 1.5, p.y); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); });
+    ctx.fill();
+  }
+  // highlighted lineage: individually (a handful)
+  hiLinks.forEach(e => {
+    ctx.strokeStyle = e.stroke;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    tracePath(e);
+    ctx.stroke();
+    ctx.fillStyle = e.stroke;
+    ctx.beginPath();
+    arrow(e);
+    ctx.fill();
+    drawPulse(pulseAt(e), e.color, 2.6);
   });
 
   // Draw Nodes
@@ -191,7 +204,6 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     if (isAnc) color = '#f59e0b';
     if (isDesc) color = '#22d3ee';
 
-    ctx.save();
     ctx.globalAlpha = isDim ? 0.38 : 1;
 
     if (isSel || isHov) {
@@ -206,17 +218,14 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     ctx.beginPath();
     ctx.arc(item.sx, item.sy, item.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   });
+  ctx.globalAlpha = 1;
 
   // Labels: highlights always, every other label only once zoomed in enough, never overlapping
   const directParents = new Set(focusId ? (paperById.get(focusId)?.inherits || []) : []);
   const directChildren = new Set(focusId ? (childrenById.get(focusId) || []) : []);
   const showRest = s >= (state.view === 'tree2d' ? 0.62 : 0.95);
-  ctx.save();
-  ctx.font = '600 10.5px ui-monospace, monospace';
-  const monthRects = monthLabels.map(m => ({ x0: m.x - 4, x1: m.x + ctx.measureText(m.text).width + 5, y0: m.y - 13, y1: m.y + 5 }));
-  ctx.restore();
+  const monthRects = monthLabels.map(m => ({ x0: m.x - 4, x1: m.x + textWidth('600 10.5px ui-monospace, monospace', m.text) + 5, y0: m.y - 13, y1: m.y + 5 }));
   drawNodeLabels(screenNodesCache, focusId, directParents, directChildren, ancestors, descendants,
     item => item.paper.citations >= 15000, showRest, { reserved: monthRects });
 

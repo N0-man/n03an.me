@@ -413,8 +413,7 @@ button { color: inherit; touch-action: manipulation; }
   position: absolute;
   inset: 0;
   background: rgba(4, 6, 11, 0.55);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -454,9 +453,8 @@ button { color: inherit; touch-action: manipulation; }
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  background: rgba(13, 17, 26, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(13, 17, 26, 0.95);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
@@ -527,9 +525,8 @@ button { color: inherit; touch-action: manipulation; }
   max-width: min(280px, calc(100% - 24px));
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: rgba(13, 17, 26, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(13, 17, 26, 0.97);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
   opacity: 0;
@@ -551,9 +548,8 @@ button { color: inherit; touch-action: manipulation; }
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(13, 17, 26, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(13, 17, 26, 0.95);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   border-radius: 99px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
@@ -590,8 +586,8 @@ button { color: inherit; touch-action: manipulation; }
   white-space: nowrap;
 }
 
-/* Site link: round avatar bottom-right of the stage. A tinted disc (the drawing's white
-   background multiplies into it) inside a thin layered halo, plus a very slow soft glow. */
+/* Site link: round avatar bottom-right of the stage. The tinted disc is baked into the PNG (no blend
+   modes at runtime); around it a thin layered ring and one very slow, soft glow (opacity/transform only). */
 .site-logo {
   position: absolute;
   right: 20px;
@@ -601,21 +597,8 @@ button { color: inherit; touch-action: manipulation; }
   border-radius: 50%;
   z-index: 14;
   display: block;
-  isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.25s ease;
-}
-.logo-disc {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 32%, #f4f8fd 0%, #dbe6f4 62%, #bccbe3 100%);
-  box-shadow:
-    0 0 0 1.5px rgba(125, 211, 252, 0.55),      /* crisp inner ring */
-    0 0 0 5px rgba(129, 140, 248, 0.16),        /* soft second ring */
-    0 0 20px 2px rgba(56, 189, 248, 0.28),      /* gentle bloom */
-    0 8px 18px rgba(0, 0, 0, 0.5);
-  transition: box-shadow 0.25s ease;
 }
 .site-logo img {
   position: relative;
@@ -623,24 +606,27 @@ button { color: inherit; touch-action: manipulation; }
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: contain;
   display: block;
-  mix-blend-mode: multiply;           /* white paper becomes the disc colour, the line art stays */
+  box-shadow:
+    0 0 0 1.5px rgba(125, 211, 252, 0.55),      /* crisp inner ring */
+    0 0 0 5px rgba(129, 140, 248, 0.16),        /* soft second ring */
+    0 8px 18px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.25s ease;
 }
 .logo-glow {
   position: absolute;
-  inset: -14px;
+  inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(129, 140, 248, 0.26) 50%, rgba(129, 140, 248, 0) 74%);
-  filter: blur(8px);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, rgba(129, 140, 248, 0.24) 38%, rgba(129, 140, 248, 0.08) 58%, rgba(129, 140, 248, 0) 70%);
   opacity: 0.45;
   animation: logo-breathe 8s ease-in-out infinite;
   pointer-events: none;
-  z-index: -1;
+  will-change: opacity, transform;
+  z-index: 0;
 }
 .site-logo:hover { transform: scale(1.05); }
-.site-logo:hover .logo-disc, .site-logo:focus-visible .logo-disc {
-  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.9), 0 0 0 6px rgba(129, 140, 248, 0.26), 0 0 26px 4px rgba(56, 189, 248, 0.4), 0 8px 18px rgba(0, 0, 0, 0.5);
+.site-logo:hover img, .site-logo:focus-visible img {
+  box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.9), 0 0 0 6px rgba(129, 140, 248, 0.26), 0 8px 18px rgba(0, 0, 0, 0.5);
 }
 .site-logo:hover .logo-glow { opacity: 0.8; }
 .site-logo:focus-visible { outline: none; }
@@ -668,9 +654,8 @@ button { color: inherit; touch-action: manipulation; }
   z-index: 16;
   width: 152px;
   padding: 12px 12px 10px;
-  background: rgba(13, 17, 26, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(13, 17, 26, 0.97);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
@@ -686,7 +671,7 @@ button { color: inherit; touch-action: manipulation; }
   left: calc(var(--arrow-x, 50%) - 6px);
   width: 10px;
   height: 10px;
-  background: rgba(13, 17, 26, 0.94);
+  background: rgba(13, 17, 26, 0.97);
   border-left: 1px solid var(--border-strong);
   border-top: 1px solid var(--border-strong);
   transform: rotate(45deg);
@@ -1024,8 +1009,7 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   border-radius: 8px;
   cursor: pointer;
   z-index: 2;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 .car-nav:hover { background: rgba(30, 41, 59, 0.95); }
@@ -1081,9 +1065,8 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 11, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 6, 11, 0.93);
+  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
   display: none;
   align-items: center;
   justify-content: center;
@@ -1343,7 +1326,7 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   .flow-toggle { width: 34px; padding: 0; justify-content: center; height: 34px; }
   .pill-hint { display: none; }
   .site-logo { width: 46px; height: 46px; right: 14px; bottom: calc(18px + var(--sab)); }
-  .logo-glow { inset: -10px; }
+  .logo-glow { inset: -14px; }
 }
 @media (max-width: 419px) { .brand-mark { display: none; } }
 @media (pointer: coarse) { .flow-toggle { min-height: 40px; } }
@@ -1553,7 +1536,6 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
         <!-- Site link: round avatar with a softly breathing glow -->
         <a class="site-logo" id="site-logo" href="https://n03an.me/" target="_blank" rel="noopener" title="n03an.me" aria-label="Visit n03an.me">
           <span class="logo-glow" aria-hidden="true"></span>
-          <span class="logo-disc" aria-hidden="true"></span>
           <img src="assets/site/avatar.png" alt="" width="360" height="360" decoding="async" />
         </a>
       </main>
@@ -2280,9 +2262,93 @@ const canvas = document.getElementById('main-canvas');
 const ctx = canvas.getContext('2d');
 const tooltipEl = document.getElementById('canvas-tooltip');
 
+// ---- Cached text widths and pre-rendered sprites (glows, labels). Canvas text measuring, text
+// stroking and gradient creation are the slow parts in Safari; each is now done once, not every frame.
+const sprites = new Map();
+function cachedSprite(key, make) {
+  let sp = sprites.get(key);
+  if (!sp) {
+    if (sprites.size > 2500) sprites.clear();
+    sp = make();
+    sprites.set(key, sp);
+  }
+  return sp;
+}
+function spriteCanvas(wCss, hCss) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(wCss * dpr));
+  c.height = Math.max(1, Math.ceil(hCss * dpr));
+  const g = c.getContext('2d');
+  g.scale(dpr, dpr);
+  return { c, g };
+}
+const textWidths = new Map();
+function textWidth(font, text) {
+  const k = font + '|' + text;
+  let w = textWidths.get(k);
+  if (w === undefined) {
+    ctx.font = font;
+    w = ctx.measureText(text).width;
+    textWidths.set(k, w);
+  }
+  return w;
+}
+// soft radial glow behind a node (colour + radius quantised so few sprites exist)
+function drawGlow(color, x, y, radius) {
+  const R = Math.max(4, Math.round(radius));
+  const sp = cachedSprite(`g|${color}|${R}`, () => {
+    const { c, g } = spriteCanvas(R * 2, R * 2);
+    const grad = g.createRadialGradient(R, R, R * 0.07, R, R, R);
+    grad.addColorStop(0, color + 'cc');
+    grad.addColorStop(0.45, color + '33');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(R, R, R, 0, Math.PI * 2);
+    g.fill();
+    return { c };
+  });
+  // native size + whole device pixels => no resampling (the slow, blurry path)
+  const d = sp.c.width / dpr;
+  ctx.drawImage(sp.c, Math.round((x - d / 2) * dpr) / dpr, Math.round((y - d / 2) * dpr) / dpr, d, d);
+}
+// a label (dark halo + text) rendered once and blitted every frame
+function drawLabelSprite(text, cx, baseY, font, color) {
+  const sp = cachedSprite(`l|${font}|${color}|${text}`, () => {
+    const size = parseFloat(/([\d.]+)px/.exec(font)[1]) || 11;
+    const pad = 3;                                   // room for the 1.5 px halo
+    const wCss = Math.ceil(textWidth(font, text) + pad * 2);
+    const hCss = Math.ceil(size * 1.3 + pad * 2);
+    const base = pad + size * 0.98;
+    const { c, g } = spriteCanvas(wCss, hCss);
+    g.font = font;
+    g.textAlign = 'center';
+    g.lineJoin = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(7, 9, 15, 0.85)';
+    g.strokeText(text, wCss / 2, base);
+    g.fillStyle = color;
+    g.fillText(text, wCss / 2, base);
+    return { c, wCss, hCss, base };
+  });
+  ctx.drawImage(sp.c, Math.round((cx - sp.wCss / 2) * dpr) / dpr, Math.round((baseY - sp.base) * dpr) / dpr, sp.c.width / dpr, sp.c.height / dpr);
+}
+
 let stageW = 800;
 let stageH = 600;
 let animTime = 0;
+
+// ---- Frame timing: every animation is driven by real elapsed time, not by "one step per frame",
+// so a slower device (or Safari / Low Power Mode at 30 fps) shows the SAME speed, just less smooth.
+let frameDt = 1 / 60;       // seconds since the previous frame
+let frameK = 1;             // the same, in units of one 60 fps frame
+const ease = k => 1 - Math.pow(1 - k, frameK);   // per-60fps-frame easing factor -> frame-rate independent
+
+// ---- Render quality, lowered automatically when the device cannot keep up (see governor in 70-loop.js)
+let renderQuality = 0;      // 0 full | 1 lighter (pixel density 1.5, no star dust / dim glows) | 2 lightest (density 1)
+const DPR_CAP = [2, 1.5, 1];
+let dpr = 1;
+let LABEL_LOG = null;       // tests set an array here to observe every label that is drawn
 let screenNodesCache = []; // For accurate hit testing across all 3 views
 
 // Auto-fit: scale the world so the whole graph fits the stage on any screen.
@@ -2320,7 +2386,9 @@ function resizeCanvas() {
   const rect = stageEl.getBoundingClientRect();
   stageW = Math.max(1, Math.floor(rect.width));
   stageH = Math.max(1, Math.floor(rect.height));
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const newDpr = Math.min(window.devicePixelRatio || 1, DPR_CAP[renderQuality]);
+  if (newDpr !== dpr) sprites.clear();              // cached sprites are rendered at the old pixel density
+  dpr = newDpr;
   canvas.width = Math.floor(stageW * dpr);
   canvas.height = Math.floor(stageH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2364,18 +2432,16 @@ function project3D(x, y, z) {
   };
 }
 
-// Greedy label placement: labels are drawn in priority order and skipped when they would
+// Greedy label placement: labels are placed in priority order and skipped when they would
 //  - overlap one already placed, or a reserved rectangle (control overlays, axis labels),
-//  - cover a "blocker" disc (a nearer node in 3D, a highlighted node anywhere),
+//  - cover a blocking disc (opts.discs: highlighted nodes always block, other nodes only when nearer in 3D),
 //  - leave the stage (strict mode: no nudging, so off-screen nodes never pile labels up on the edges).
 function createLabelPlacer(reserved) {
   const rects = reserved ? reserved.slice() : [];
   const M = 5;
   return function place(text, cx, baseY, font, color, opts) {
     const strict = !opts || opts.strict !== false;
-    const blockers = opts && opts.blockers;
-    ctx.font = font;
-    const w = ctx.measureText(text).width;
+    const w = textWidth(font, text);
     const size = parseFloat(/([\d.]+)px/.exec(font)[1]) || 11;
     const r = { x0: cx - w / 2 - 3, x1: cx + w / 2 + 3, y0: baseY - size * 0.95, y1: baseY + size * 0.32 };
     if (strict) {
@@ -2390,22 +2456,22 @@ function createLabelPlacer(reserved) {
       const o = rects[i];
       if (r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0) return false;
     }
-    if (blockers) {
-      for (let i = 0; i < blockers.length; i++) {
-        const b = blockers[i];
-        const nx = Math.max(r.x0, Math.min(b.x, r.x1));
-        const ny = Math.max(r.y0, Math.min(b.y, r.y1));
-        if (Math.hypot(nx - b.x, ny - b.y) < b.r) return false;
+    const discs = opts && opts.discs;
+    if (discs) {
+      const selfDepth = (opts.selfDepth || 1) * 1.03;
+      for (let i = 0; i < discs.length; i++) {
+        const b = discs[i];
+        if (b.item === opts.self) continue;
+        if (!b.hl && !(b.depth > selfDepth)) continue;     // a farther node never hides a label
+        const nx = b.x < r.x0 ? r.x0 : (b.x > r.x1 ? r.x1 : b.x);
+        const ny = b.y < r.y0 ? r.y0 : (b.y > r.y1 ? r.y1 : b.y);
+        const dx = nx - b.x, dy = ny - b.y;
+        if (dx * dx + dy * dy < b.r * b.r) return false;
       }
     }
     rects.push(r);
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(7, 9, 15, 0.85)';
-    ctx.lineJoin = 'round';
-    ctx.strokeText(text, cx, baseY);
-    ctx.fillStyle = color;
-    ctx.fillText(text, cx, baseY);
+    if (LABEL_LOG) LABEL_LOG.push({ t: text, x0: cx - w / 2, x1: cx + w / 2, y: baseY, size, fill: color });
+    drawLabelSprite(text, cx, baseY, font, color);
     return true;
   };
 }
@@ -2433,7 +2499,7 @@ const synByKey = new Map(synapses.map(s => [s.from + '>' + s.to, s]));
 function advanceSyn(from, to) {
   const syn = synByKey.get(from + '>' + to);
   if (!syn) return 0.5;
-  syn.t = (syn.t + syn.speed) % 1;
+  syn.t = (syn.t + syn.speed * frameK) % 1;
   return syn.t;
 }
 
@@ -2466,9 +2532,17 @@ function bottomInset() {
 }
 
 // Rectangles (stage coordinates) of the floating controls that sit on top of the canvas.
-// Labels keep clear of them. Recomputed once per frame by renderFrame().
+// Labels keep clear of them. Measuring forces a layout, which is slow in Safari, so it is only
+// redone when something that can move them changed (resize, a panel/drawer/pill class change)
+// and otherwise at most a few times per second.
 let overlays = [];
+let overlaysDirty = true;
+let overlaysAt = -1e9;
 function computeOverlays() {
+  const now = performance.now();
+  if (!overlaysDirty && now - overlaysAt < 500) return;
+  overlaysDirty = false;
+  overlaysAt = now;
   const out = [];
   const sr = stageEl.getBoundingClientRect();
   const add = el => {
@@ -2482,6 +2556,13 @@ function computeOverlays() {
   add(document.getElementById('bottom-hud'));
   add(document.getElementById('site-logo'));
   overlays = out;
+}
+const markOverlaysDirty = () => { overlaysDirty = true; };
+window.addEventListener('resize', markOverlaysDirty);
+window.addEventListener('orientationchange', markOverlaysDirty);
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver(markOverlaysDirty).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(markOverlaysDirty).observe(stageEl, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
 }
 
 
@@ -2522,50 +2603,63 @@ function draw3DHyperplaneGrid() {
 }
 
 function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
-  // Camera inertia & auto-orbit
+  // Camera inertia & auto-orbit (all time-based: same speed at 30, 60 or 14 fps)
   if (state.autoOrbit && !dragState.active && pointers.size === 0) {
-    cam3d.rotY += 0.0022;
+    cam3d.rotY += 0.0022 * frameK;
   } else if (!dragState.active && pointers.size === 0) {
-    cam3d.rotY += cam3d.velY;
-    cam3d.rotX += cam3d.velX;
-    cam3d.velX *= 0.92;
-    cam3d.velY *= 0.92;
+    cam3d.rotY += cam3d.velY * frameK;
+    cam3d.rotX += cam3d.velX * frameK;
+    const damp = Math.pow(0.92, frameK);
+    cam3d.velX *= damp;
+    cam3d.velY *= damp;
   }
   cam3d.rotX = Math.max(-1.35, Math.min(1.35, cam3d.rotX));
-  cam3d.zoom += (cam3d.targetZoom - cam3d.zoom) * 0.14;
+  cam3d.zoom += (cam3d.targetZoom - cam3d.zoom) * ease(0.14);
 
-  // Smooth lerp node 3D positions
-  PAPERS.forEach(p => {
-    const n = node3D[p.id];
-    n.x += (n.tx - n.x) * 0.085;
-    n.y += (n.ty - n.y) * 0.085;
-    n.z += (n.tz - n.z) * 0.085;
-  });
+  // Smooth lerp node 3D positions (sphere <-> helix <-> topography transitions)
+  const posK = ease(0.085);
+  for (let i = 0; i < PAPERS.length; i++) {
+    const n = node3D[PAPERS[i].id];
+    n.x += (n.tx - n.x) * posK;
+    n.y += (n.ty - n.y) * posK;
+    n.z += (n.tz - n.z) * posK;
+  }
 
   // 1. Ambient Hyperplane Grid
   draw3DHyperplaneGrid();
 
-  // 2. Faint Starfield Dust
-  ctx.fillStyle = '#94a3b8';
-  for (let i = 0; i < starDust.length; i++) {
-    const d = starDust[i];
-    const pr = project3D(d.x, d.y, d.z);
-    if (!pr) continue;
-    ctx.globalAlpha = Math.max(0.03, Math.min(0.3, d.a * pr.scale));
-    ctx.beginPath();
-    ctx.arc(pr.sx, pr.sy, Math.max(0.5, d.r * pr.scale), 0, Math.PI * 2);
-    ctx.fill();
+  // 2. Faint Starfield Dust: three alpha buckets = three fills instead of 120 (skipped when the device is struggling)
+  if (renderQuality < 1) {
+    const buckets = [[], [], []];
+    for (let i = 0; i < starDust.length; i++) {
+      const d = starDust[i];
+      const pr = project3D(d.x, d.y, d.z);
+      if (!pr) continue;
+      const al = Math.max(0.03, Math.min(0.3, d.a * pr.scale));
+      buckets[al < 0.1 ? 0 : (al < 0.2 ? 1 : 2)].push(pr.sx, pr.sy, Math.max(0.5, d.r * pr.scale));
+    }
+    ctx.fillStyle = '#94a3b8';
+    [0.06, 0.15, 0.25].forEach((alpha, bi) => {
+      const b = buckets[bi];
+      if (!b.length) return;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      for (let i = 0; i < b.length; i += 3) { ctx.moveTo(b[i] + b[i + 2], b[i + 1]); ctx.arc(b[i], b[i + 1], b[i + 2], 0, Math.PI * 2); }
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
   }
-  ctx.globalAlpha = 1;
 
   // Project visible nodes
   const projMap = new Map();
   screenNodesCache = [];
   const sizeK = Math.min(1, 0.62 + 0.38 * fit3d);   // keep nodes tappable on small screens
   const minR = isPhone() ? 3.2 : 2.6;
-  visible.forEach(p => {
+  const drift = 4 * state.drift;
+  for (let i = 0; i < visible.length; i++) {
+    const p = visible[i];
     const n = node3D[p.id];
-    const breath = Math.sin(animTime * 1.4 + n.phase) * 4 * state.drift;
+    const breath = Math.sin(animTime * 1.4 + n.phase) * drift;
     const pr = project3D(n.x, n.y + breath, n.z);
     if (pr) {
       const radius = Math.max(minR, (4.2 + n.impact * 0.55) * Math.max(0.48, pr.scale) * sizeK);
@@ -2573,9 +2667,12 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
       projMap.set(p.id, item);
       screenNodesCache.push(item);
     }
-  });
+  }
 
-  // 3. Curved 3D Synaptic Pathways & Animated Impulses
+  // 3. Curved 3D synaptic pathways & animated impulses.
+  // Geometry first. Links are stroked one by one on purpose: measured, a single combined path of ~100
+  // curves rasterises MUCH slower than 100 small strokes. The tiny dim pulses are one fill (cheap).
+  const dimLinks = [], hiLinks = [];
   for (let i = 0; i < synapses.length; i++) {
     const syn = synapses[i];
     if (!visibleIds.has(syn.from) || !visibleIds.has(syn.to)) continue;
@@ -2583,61 +2680,56 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
     const b = projMap.get(syn.to);
     if (!a || !b) continue;
 
-    syn.t = (syn.t + syn.speed) % 1;
+    syn.t = (syn.t + syn.speed * frameK) % 1;
 
-    const isAnc = focusId && ((syn.to === focusId && ancestors.has(syn.from)) || (ancestors.has(syn.to) && ancestors.has(syn.from)));
-    const isDesc = focusId && ((syn.from === focusId && descendants.has(syn.to)) || (descendants.has(syn.from) && descendants.has(syn.to)));
-
-    let stroke = 'rgba(100, 116, 139, 0.22)';
-    let lineW = 1.05;
-    let pulseColor = null;
-
-    if (focusId) {
-      if (isAnc) {
-        stroke = 'rgba(245, 158, 11, 0.8)';
-        lineW = 2.1;
-        pulseColor = '#fde68a';
-      } else if (isDesc) {
-        stroke = 'rgba(34, 211, 238, 0.8)';
-        lineW = 2.1;
-        pulseColor = '#a5f3fc';
-      } else {
-        const d = dimEdge({ stroke: 'rgba(100, 116, 139, 0.2)', lw: 0.95 });
-        stroke = d.stroke; lineW = d.lw; pulseColor = d.pulse;
-      }
-    } else {
-      pulseColor = CAT_COLOR[paperById.get(syn.to).category];
-    }
-
-    const mx = (a.sx + b.sx) * 0.5;
-    const my = (a.sy + b.sy) * 0.5;
     const dx = b.sx - a.sx;
     const dy = b.sy - a.sy;
     const dist = Math.hypot(dx, dy) || 1;
     const bow = Math.min(34, dist * 0.16);
-    const cx = mx - (dy / dist) * bow;
-    const cy = my + (dx / dist) * bow;
+    const e = { ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy, cx: (a.sx + b.sx) * 0.5 - (dy / dist) * bow, cy: (a.sy + b.sy) * 0.5 + (dx / dist) * bow, t: syn.t, color: null };
 
-    ctx.beginPath();
-    ctx.moveTo(a.sx, a.sy);
-    ctx.quadraticCurveTo(cx, cy, b.sx, b.sy);
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = lineW;
-    ctx.stroke();
-
-    if (pulseColor) {
-      const t = syn.t;
-      const inv = 1 - t;
-      const px = inv * inv * a.sx + 2 * inv * t * cx + t * t * b.sx;
-      const py = inv * inv * a.sy + 2 * inv * t * cy + t * t * b.sy;
-      ctx.beginPath();
-      ctx.fillStyle = pulseColor;
-      ctx.arc(px, py, (isAnc || isDesc) ? 2.8 : 1.6, 0, Math.PI * 2);
-      ctx.fill();
+    const isAnc = focusId && ((syn.to === focusId && ancestors.has(syn.from)) || (ancestors.has(syn.to) && ancestors.has(syn.from)));
+    const isDesc = focusId && ((syn.from === focusId && descendants.has(syn.to)) || (descendants.has(syn.from) && descendants.has(syn.to)));
+    if (isAnc) { e.stroke = 'rgba(245, 158, 11, 0.8)'; e.color = '#fde68a'; hiLinks.push(e); }
+    else if (isDesc) { e.stroke = 'rgba(34, 211, 238, 0.8)'; e.color = '#a5f3fc'; hiLinks.push(e); }
+    else {
+      if (!focusId) e.color = CAT_COLOR[paperById.get(syn.to).category];   // nothing selected: pulses take the category colour
+      dimLinks.push(e);
     }
   }
+  const dimLook = focusId ? dimEdge({ stroke: 'rgba(100, 116, 139, 0.2)', lw: 0.95 }) : { stroke: 'rgba(100, 116, 139, 0.22)', lw: 1.05 };
+  ctx.strokeStyle = dimLook.stroke;
+  ctx.lineWidth = dimLook.lw;
+  for (let i = 0; i < dimLinks.length; i++) {
+    const e = dimLinks[i];
+    ctx.beginPath();
+    ctx.moveTo(e.ax, e.ay);
+    ctx.quadraticCurveTo(e.cx, e.cy, e.bx, e.by);
+    ctx.stroke();
+  }
+  for (let i = 0; i < hiLinks.length; i++) {
+    const e = hiLinks[i];
+    ctx.beginPath();
+    ctx.moveTo(e.ax, e.ay);
+    ctx.quadraticCurveTo(e.cx, e.cy, e.bx, e.by);
+    ctx.strokeStyle = e.stroke;
+    ctx.lineWidth = 2.1;
+    ctx.stroke();
+  }
+  const pulseAt = e => { const u = 1 - e.t; return { x: u * u * e.ax + 2 * u * e.t * e.cx + e.t * e.t * e.bx, y: u * u * e.ay + 2 * u * e.t * e.cy + e.t * e.t * e.by }; };
+  {
+    if (focusId) {
+      ctx.fillStyle = dimLook.pulse;
+      ctx.beginPath();
+      for (let i = 0; i < dimLinks.length; i++) { const p = pulseAt(dimLinks[i]); ctx.moveTo(p.x + 1.6, p.y); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); }
+      ctx.fill();
+    } else {
+      for (let i = 0; i < dimLinks.length; i++) { const p = pulseAt(dimLinks[i]); drawPulse(p, dimLinks[i].color, 1.6); }
+    }
+  }
+  for (let i = 0; i < hiLinks.length; i++) drawPulse(pulseAt(hiLinks[i]), hiLinks[i].color, 2.8);
 
-  // 4. Z-Depth Sort (back-to-front painter's algorithm) & Draw Neurons
+  // 4. Z-depth sort (back-to-front painter's algorithm) & draw neurons
   screenNodesCache.sort((a, b) => b.z - a.z);
 
   const directParents = new Set(focusId ? (paperById.get(focusId)?.inherits || []) : []);
@@ -2653,27 +2745,18 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
     const isDim = focusId && !isSel && !isHov && !isAnc && !isDesc;
 
     const dof = Math.max(0.3, Math.min(1.0, (item.depth - 0.35) / 0.8));
-    const alpha = isDim ? dof * 0.34 : dof;
+    ctx.globalAlpha = isDim ? dof * 0.34 : dof;
 
     let color = CAT_COLOR[p.category];
     if (isAnc) color = '#f59e0b';
     if (isDesc) color = '#22d3ee';
 
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    // soft aura: a cached glow sprite instead of a new gradient per node per frame. Background (dim)
+    // nodes get a smaller one (less to blend), none at all when the device is struggling.
+    if (!isDim) drawGlow(color, item.sx, item.sy, item.r * (isSel || isHov ? 3.8 : 2.5));
+    else if (renderQuality < 1) drawGlow(color, item.sx, item.sy, item.r * 1.8);
 
-    // Soft outer radial aura
-    const auraR = item.r * (isSel || isHov ? 3.8 : 2.5);
-    const grad = ctx.createRadialGradient(item.sx, item.sy, item.r * 0.2, item.sx, item.sy, auraR);
-    grad.addColorStop(0, color + 'cc');
-    grad.addColorStop(0.45, color + '33');
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(item.sx, item.sy, auraR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Pulsing halo ring for selected/hovered
+    // pulsing halo ring for selected/hovered
     if (isSel || isHov) {
       const pulse = 1 + Math.sin(animTime * 4.2) * 0.2;
       ctx.strokeStyle = isSel ? '#f8fafc' : color;
@@ -2683,14 +2766,13 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
       ctx.stroke();
     }
 
-    // Bright solid neuron core
+    // bright solid neuron core
     ctx.fillStyle = isSel ? '#ffffff' : color;
     ctx.beginPath();
     ctx.arc(item.sx, item.sy, item.r, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.restore();
   }
+  ctx.globalAlpha = 1;
 
   // 5. Labels (priority order, overlap-free): selected/hovered > direct lineage > landmarks
   drawNodeLabels(screenNodesCache, focusId, directParents, directChildren, ancestors, descendants, item => {
@@ -2700,7 +2782,7 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
 
 // A node must be big enough for its label: text taller than the dot it names looks wrong.
 const MIN_LABEL_R = 4.7;
-const labelSize = r => clamp(5.5 + r * 0.9, 9, 12);
+const labelSize = r => Math.ceil(clamp(5.5 + r * 0.9, 9, 12) * 2) / 2;    // half-pixel steps keep the sprite cache small; rounding UP keeps the 9.7 px floor for MIN_LABEL_R nodes
 
 // Try the label below the node, then above, right, left and the four diagonals.
 function placeAround(place, text, item, w, font, color, opts) {
@@ -2723,9 +2805,10 @@ function placeAround(place, text, item, w, font, color, opts) {
    - only nodes whose centre is on screen are labelled (no pile-up at the edges),
    - a label never covers a highlighted node, nor a nearer node (3D depth order),
    - a label never sits under the control overlays or the axis labels (opts.reserved),
-   - always-on labels need node radius >= MIN_LABEL_R, and their font follows the node size. */
+   - always-on labels need node radius >= MIN_LABEL_R, and their font follows the node size.
+   Text widths and the label bitmaps are cached (see 40-canvas.js), so a frame costs arithmetic only. */
 function drawNodeLabels(items, focusId, directParents, directChildren, ancestors, descendants, isLandmark, showRest, opts) {
-  const place = createLabelPlacer([...(overlays || []), ...((opts && opts.reserved) || [])]);
+  const place = createLabelPlacer((opts && opts.reserved) ? overlays.concat(opts.reserved) : overlays);
   const all = state.showAll;
   const onScreen = it => it.sx >= 0 && it.sx <= stageW && it.sy >= 0 && it.sy <= stageH;
   const tiers = [[], [], [], [], []];
@@ -2747,12 +2830,18 @@ function drawNodeLabels(items, focusId, directParents, directChildren, ancestors
   const byDepth = (a, b) => (b.depth || 1) - (a.depth || 1) || b.paper.citations - a.paper.citations;
   tiers[2].sort(byDepth); tiers[3].sort(byDepth); tiers[4].sort(byDepth);
 
-  // discs that a background label must not cover: highlighted nodes, and nodes nearer than it
-  const highlighted = [...tiers[0], ...tiers[1], ...tiers[2]].map(it => ({ x: it.sx, y: it.sy, r: it.r * 1.4 + 3, item: it }));
-  const discOf = it => ({ x: it.sx, y: it.sy, r: it.r * 1.25 + 2, item: it });
-  const nearerThan = item => items.filter(o => o !== item && (o.depth || 1) > (item.depth || 1) * 1.03 && onScreen(o) && o.r >= 3).map(discOf);
+  // Discs a background label must not cover: highlighted nodes always, any other node only when it is
+  // NEARER than the label's own node (3D). Built once per frame.
+  const hl = new Set([...tiers[0], ...tiers[1], ...tiers[2]]);
+  const has3d = state.view === 'neural3d';
+  const discs = [];
+  items.forEach(o => {
+    if (!onScreen(o)) return;
+    const isHl = hl.has(o);
+    if (!isHl && (!has3d || o.r < 3)) return;
+    discs.push({ x: o.sx, y: o.sy, r: isHl ? o.r * 1.4 + 3 : o.r * 1.25 + 2, item: o, depth: o.depth || 1, hl: isHl });
+  });
 
-  ctx.save();
   tiers.forEach((tier, ti) => {
     tier.forEach(item => {
       const p = item.paper;
@@ -2764,17 +2853,13 @@ function drawNodeLabels(items, focusId, directParents, directChildren, ancestors
       const font = `${ti === 0 ? '600' : '500'} ${size}px -apple-system, Inter, sans-serif`;
       const color = isSel ? '#ffffff' : (isAnc ? '#fde68a' : (isDesc ? '#a5f3fc' : (dimmed ? '#8b99b1' : '#e2e8f0')));
       ctx.globalAlpha = dimmed ? 0.8 : 1;
-      ctx.font = font;
-      const w = ctx.measureText(p.shortTitle).width;
-      let blockers;
-      if (ti >= 3) {
-        blockers = highlighted.filter(d => d.item !== item);
-        if (items.some(o => o.depth && o.depth !== 1)) blockers = blockers.concat(nearerThan(item));
-      }
-      placeAround(place, p.shortTitle, item, w, font, color, { strict: ti >= 3, blockers });
+      const w = textWidth(font, p.shortTitle);
+      placeAround(place, p.shortTitle, item, w, font, color, ti >= 3
+        ? { strict: true, discs, self: item, selfDepth: item.depth || 1 }
+        : { strict: false });
     });
   });
-  ctx.restore();
+  ctx.globalAlpha = 1;
 }
 
 
@@ -2810,7 +2895,7 @@ function screenToWorld2D(sx, sy) {
 }
 
 function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
-  cam2d.zoom += (cam2d.targetZoom - cam2d.zoom) * 0.16;
+  cam2d.zoom += (cam2d.targetZoom - cam2d.zoom) * ease(0.16);
   const posMap = state.view === 'cluster2d' ? nodeCluster2D : nodeTree2D;
   const s = scale2D();
 
@@ -2844,11 +2929,12 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
 
       // the name follows its cluster but never piles up on the edge once the cluster is panned away
       if (sc.sx > 0 && sc.sx < stageW && sc.sy - r - 6 > 14 && sc.sy - r - 6 < stageH - 4) {
-        const fs = clamp(10.5 * Math.sqrt(s / 0.5), 9, 13);
-        ctx.font = `600 ${fs}px -apple-system, Inter, sans-serif`;
+        const fs = Math.round(clamp(10.5 * Math.sqrt(s / 0.5), 9, 13) * 2) / 2;
+        const font = `600 ${fs}px -apple-system, Inter, sans-serif`;
+        ctx.font = font;
         ctx.fillStyle = c.color + 'dd';
         ctx.textAlign = 'center';
-        const tw = ctx.measureText(c.name).width;
+        const tw = textWidth(font, c.name);
         ctx.fillText(c.name, clamp(sc.sx, tw / 2 + 6, stageW - tw / 2 - 6), sc.sy - r - 6);
       }
       ctx.restore();
@@ -2888,7 +2974,11 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     screenNodesCache.push(item);
   });
 
-  // Curved Inheritance Arrows
+  // Curved inheritance links with arrowheads and travelling impulses. Geometry first. Each link and
+  // arrowhead is drawn as its own small path on purpose: measured, one combined path of ~100 long curves
+  // rasterises far slower than separate strokes. The tiny dim pulses are batched into one fill (cheap).
+  const isTree = state.view === 'tree2d';
+  const dimLinks = [], hiLinks = [];
   visible.forEach(child => {
     const b = proj2D.get(child.id);
     if (!b) return;
@@ -2900,62 +2990,70 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
       const isAnc = focusId && ((child.id === focusId && ancestors.has(pid)) || (ancestors.has(child.id) && ancestors.has(pid)));
       const isDesc = focusId && ((pid === focusId && descendants.has(child.id)) || (descendants.has(pid) && descendants.has(child.id)));
 
-      let stroke = 'rgba(100, 116, 139, 0.32)';
-      let lw = 1.2;
-      let pulse = PULSE_DIM;
-      if (focusId) {
-        if (isAnc) { stroke = '#f59e0b'; lw = 2.2; pulse = '#fde68a'; }
-        else if (isDesc) { stroke = '#22d3ee'; lw = 2.2; pulse = '#a5f3fc'; }
-        else {
-          const d = dimEdge({ stroke: 'rgba(100, 116, 139, 0.26)', lw: 1 });
-          stroke = d.stroke; lw = d.lw; pulse = d.pulse;
-        }
-      }
-
-      ctx.save();
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy);
       let cpX, cpY;
-      if (state.view === 'tree2d') {
+      if (isTree) {
         cpX = (a.sx + b.sx) / 2;
         cpY = (a.sy + b.sy) / 2;
-        ctx.bezierCurveTo(a.sx, cpY, b.sx, cpY, b.sx, b.sy);
       } else {
-        const mx = (a.sx + b.sx) / 2;
-        const my = (a.sy + b.sy) / 2;
         const dx = b.sx - a.sx;
         const dy = b.sy - a.sy;
         const d = Math.hypot(dx, dy) || 1;
-        cpX = mx - (dy / d) * Math.min(28, d * 0.14);
-        cpY = my + (dx / d) * Math.min(28, d * 0.14);
-        ctx.quadraticCurveTo(cpX, cpY, b.sx, b.sy);
+        cpX = (a.sx + b.sx) / 2 - (dy / d) * Math.min(28, d * 0.14);
+        cpY = (a.sy + b.sy) / 2 + (dx / d) * Math.min(28, d * 0.14);
       }
-      ctx.stroke();
-
-      // Impulse travelling parent -> child along the link
-      if (pulse) {
-        const t = advanceSyn(pid, child.id);
-        const pt = state.view === 'tree2d'
-          ? cubicPoint(a.sx, a.sy, a.sx, cpY, b.sx, cpY, b.sx, b.sy, t)
-          : quadPoint(a.sx, a.sy, cpX, cpY, b.sx, b.sy, t);
-        drawPulse(pt, pulse, (isAnc || isDesc) ? 2.6 : 1.5);
-      }
-
-      // Small arrowhead near target
+      // arrowhead near the target
       const angle = Math.atan2(b.sy - cpY, b.sx - cpX);
       const tipX = b.sx - Math.cos(angle) * (b.r + 3);
       const tipY = b.sy - Math.sin(angle) * (b.r + 3);
-      ctx.fillStyle = stroke;
-      ctx.beginPath();
-      ctx.moveTo(tipX, tipY);
-      ctx.lineTo(tipX - Math.cos(angle - 0.45) * 6, tipY - Math.sin(angle - 0.45) * 6);
-      ctx.lineTo(tipX - Math.cos(angle + 0.45) * 6, tipY - Math.sin(angle + 0.45) * 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      const e = {
+        ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy, cpX, cpY,
+        tipX, tipY,
+        w1x: tipX - Math.cos(angle - 0.45) * 6, w1y: tipY - Math.sin(angle - 0.45) * 6,
+        w2x: tipX - Math.cos(angle + 0.45) * 6, w2y: tipY - Math.sin(angle + 0.45) * 6,
+        t: advanceSyn(pid, child.id)
+      };
+      if (isAnc) { e.stroke = '#f59e0b'; e.color = '#fde68a'; hiLinks.push(e); }
+      else if (isDesc) { e.stroke = '#22d3ee'; e.color = '#a5f3fc'; hiLinks.push(e); }
+      else dimLinks.push(e);
     });
+  });
+  const dimLook = focusId
+    ? dimEdge({ stroke: 'rgba(100, 116, 139, 0.26)', lw: 1 })
+    : { stroke: 'rgba(100, 116, 139, 0.32)', lw: 1.2, pulse: PULSE_DIM };
+  const tracePath = e => {
+    ctx.moveTo(e.ax, e.ay);
+    if (isTree) ctx.bezierCurveTo(e.ax, e.cpY, e.bx, e.cpY, e.bx, e.by);
+    else ctx.quadraticCurveTo(e.cpX, e.cpY, e.bx, e.by);
+  };
+  const pulseAt = e => (isTree
+    ? cubicPoint(e.ax, e.ay, e.ax, e.cpY, e.bx, e.cpY, e.bx, e.by, e.t)
+    : quadPoint(e.ax, e.ay, e.cpX, e.cpY, e.bx, e.by, e.t));
+  const arrow = e => { ctx.moveTo(e.tipX, e.tipY); ctx.lineTo(e.w1x, e.w1y); ctx.lineTo(e.w2x, e.w2y); ctx.closePath(); };
+
+  // dim links (separate small strokes), then all their pulses in one fill
+  ctx.strokeStyle = dimLook.stroke;
+  ctx.lineWidth = dimLook.lw;
+  dimLinks.forEach(e => { ctx.beginPath(); tracePath(e); ctx.stroke(); });
+  ctx.fillStyle = dimLook.stroke;
+  dimLinks.forEach(e => { ctx.beginPath(); arrow(e); ctx.fill(); });
+  {
+    ctx.fillStyle = PULSE_DIM;
+    ctx.beginPath();
+    dimLinks.forEach(e => { const p = pulseAt(e); ctx.moveTo(p.x + 1.5, p.y); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); });
+    ctx.fill();
+  }
+  // highlighted lineage: individually (a handful)
+  hiLinks.forEach(e => {
+    ctx.strokeStyle = e.stroke;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    tracePath(e);
+    ctx.stroke();
+    ctx.fillStyle = e.stroke;
+    ctx.beginPath();
+    arrow(e);
+    ctx.fill();
+    drawPulse(pulseAt(e), e.color, 2.6);
   });
 
   // Draw Nodes
@@ -2971,7 +3069,6 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     if (isAnc) color = '#f59e0b';
     if (isDesc) color = '#22d3ee';
 
-    ctx.save();
     ctx.globalAlpha = isDim ? 0.38 : 1;
 
     if (isSel || isHov) {
@@ -2986,17 +3083,14 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     ctx.beginPath();
     ctx.arc(item.sx, item.sy, item.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   });
+  ctx.globalAlpha = 1;
 
   // Labels: highlights always, every other label only once zoomed in enough, never overlapping
   const directParents = new Set(focusId ? (paperById.get(focusId)?.inherits || []) : []);
   const directChildren = new Set(focusId ? (childrenById.get(focusId) || []) : []);
   const showRest = s >= (state.view === 'tree2d' ? 0.62 : 0.95);
-  ctx.save();
-  ctx.font = '600 10.5px ui-monospace, monospace';
-  const monthRects = monthLabels.map(m => ({ x0: m.x - 4, x1: m.x + ctx.measureText(m.text).width + 5, y0: m.y - 13, y1: m.y + 5 }));
-  ctx.restore();
+  const monthRects = monthLabels.map(m => ({ x0: m.x - 4, x1: m.x + textWidth('600 10.5px ui-monospace, monospace', m.text) + 5, y0: m.y - 13, y1: m.y + 5 }));
   drawNodeLabels(screenNodesCache, focusId, directParents, directChildren, ancestors, descendants,
     item => item.paper.citations >= 15000, showRest, { reserved: monthRects });
 
@@ -3039,8 +3133,8 @@ PAPERS.forEach((p, idx) => {
 });
 
 function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants) {
-  orbitalCam.zoom += (orbitalCam.targetZoom - orbitalCam.zoom) * 0.14;
-  if (!state.orbitalPaused) orbitalAngle += 0.004 * state.orbitalSpeed;
+  orbitalCam.zoom += (orbitalCam.targetZoom - orbitalCam.zoom) * ease(0.14);
+  if (!state.orbitalPaused) orbitalAngle += 0.004 * state.orbitalSpeed * frameK;
   const angle0 = orbitalAngle + orbitalCam.spin;
   screenNodesCache = [];
 
@@ -3122,8 +3216,9 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
   activeList.forEach(p => {
     const tgt = targets.get(p.id);
     const pos = orbitalNodePos[p.id];
-    pos.x += (tgt.tx - pos.x) * 0.12;
-    pos.y += (tgt.ty - pos.y) * 0.12;
+    const k = ease(0.12);
+    pos.x += (tgt.tx - pos.x) * k;
+    pos.y += (tgt.ty - pos.y) * k;
     const zk = Math.min(1.25, orbitalCam.zoom);
     const r = tgt.role === 'sun'
       ? Math.max(12, 15 * zk)
@@ -3184,13 +3279,7 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
       ctx.arc(item.sx, item.sy, item.r * 3.6 * pulse, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const g = ctx.createRadialGradient(item.sx, item.sy, 1, item.sx, item.sy, item.r * 2.2);
-      g.addColorStop(0, color + 'aa');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(item.sx, item.sy, item.r * 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlow(color, item.sx, item.sy, item.r * 2.2);
     }
     if (isHov || isSun) {
       ctx.strokeStyle = '#ffffff';
@@ -3210,7 +3299,7 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
   //    and only if the dot is big enough for its text. Overlap-free, Sun first.
   const place = createLabelPlacer(overlays);
   ctx.save();
-  const highlighted = screenNodesCache.filter(it => it.role !== 'peer').map(it => ({ x: it.sx, y: it.sy, r: it.r * 1.4 + 3, item: it }));
+  const highlighted = screenNodesCache.filter(it => it.role !== 'peer').map(it => ({ x: it.sx, y: it.sy, r: it.r * 1.4 + 3, item: it, depth: 1, hl: true }));
   const order = [...screenNodesCache].sort((a, b) => {
     const rank = it => (it.role === 'sun' ? 0 : it.paper.id === state.hoveredId ? 1 : it.role === 'peer' ? 3 : 2);
     return rank(a) - rank(b) || b.paper.citations - a.paper.citations;
@@ -3226,9 +3315,8 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
     const font = `${isSun || isHov ? '600' : '500'} ${size}px -apple-system, Inter, sans-serif`;
     const color = isSun ? '#ffffff' : (item.role === 'anc' ? '#fde68a' : (item.role === 'desc' ? '#a5f3fc' : '#8b99b1'));
     ctx.globalAlpha = peer ? 0.8 : 1;
-    ctx.font = font;
-    const w = ctx.measureText(p.shortTitle).width;
-    placeAround(place, p.shortTitle, item, w, font, color, { strict: peer, blockers: peer ? highlighted : undefined });
+    const w = textWidth(font, p.shortTitle);
+    placeAround(place, p.shortTitle, item, w, font, color, { strict: peer, discs: peer ? highlighted : undefined, self: item, selfDepth: 1 });
   });
   ctx.restore();
 
@@ -3247,8 +3335,10 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
 /* ============================================================
    8. MAIN ANIMATION LOOP
    ============================================================ */
-function renderFrame() {
-  animTime += 0.016;
+function renderFrame(dt = 1 / 60) {
+  frameDt = dt;
+  frameK = dt * 60;            // 1 at 60 fps, 2 at 30 fps ...: every animation scales by this
+  animTime += dt;
   computeOverlays();
   ctx.clearRect(0, 0, stageW, stageH);
 
@@ -3270,9 +3360,34 @@ function renderFrame() {
   }
 }
 
-function loop() {
+/* Adaptive quality ("governor"). If frames keep taking > ~19 ms (under ~52 fps) the device cannot keep
+   up: step down one level (1: pixel density 1.5, no star dust / dim glows; 2: pixel density 1).
+   Link pulses stay on at every level. Motion speed is unaffected because every animation is
+   time-based; this only buys smoothness back.
+   It only ever steps down and never runs in the automated tests (window.__LC_NO_GOVERNOR). */
+let govEma = 1 / 60;
+let govSlowFrames = 0;
+let govLastChange = 0;
+function governor(rawDt, now) {
+  if (window.__LC_NO_GOVERNOR || renderQuality >= 2 || rawDt > 0.25) return;   // > 250 ms = tab was hidden, ignore
+  govEma += (rawDt - govEma) * 0.08;
+  govSlowFrames = govEma > 0.019 ? govSlowFrames + 1 : 0;
+  if (govSlowFrames > 60 && now - govLastChange > 2000) {
+    renderQuality++;
+    govLastChange = now;
+    govSlowFrames = 0;
+    govEma = 1 / 60;
+    resizeCanvas();            // re-allocates the canvas at the lower pixel density
+  }
+}
+
+let lastFrameTs = 0;
+function loop(ts) {
   requestAnimationFrame(loop);
-  renderFrame();
+  const raw = lastFrameTs ? (ts - lastFrameTs) / 1000 : 1 / 60;
+  lastFrameTs = ts;
+  governor(raw, ts);
+  renderFrame(clamp(raw, 1 / 240, 0.1));     // never leap more than 100 ms at once (tab switches, long GC pauses)
 }
 
 
@@ -4233,8 +4348,15 @@ window.__lc = {
   paper: id => paperById.get(id),
   peers: id => peerRank(id),                       // every other paper, most similar first: [{id, score}]
   peerRing: { count: PEER_COUNT, minScore: PEER_MIN_SCORE },
+  get labelLog() { return LABEL_LOG; },            // tests: set an array to observe every label that is drawn
+  set labelLog(v) { LABEL_LOG = v; },
+  get quality() { return renderQuality; },
+  setQuality: q => { renderQuality = q; resizeCanvas(); },         // 0 full, 1 lighter, 2 lightest (adaptive governor)
   select: id => selectPaper(id, false, { open: true }),
-  frame: renderFrame   // render one frame synchronously (tests don't depend on requestAnimationFrame)
+  tick: dt => renderFrame(dt),                     // render one frame as if `dt` seconds had passed
+  node3d: id => node3D[id],
+  get orbitalAngle() { return orbitalAngle; },
+  frame: () => renderFrame(1 / 60)   // render one frame synchronously (tests don't depend on requestAnimationFrame)
 };
 
 

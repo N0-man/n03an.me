@@ -1,0 +1,63 @@
+{
+  "id": "mech-interp-survey",
+  "order": 52,
+  "arxivId": "2611.08438",
+  "title": "Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety",
+  "shortTitle": "Mech. Interp. Survey",
+  "category": "Interpretability and safety",
+  "tags": [
+    "Mechanistic interpretability",
+    "Agent safety",
+    "Evaluation"
+  ],
+  "summary": "This survey organizes mechanistic interpretability by the safety claims each method can support and asks where internal evidence improves on behavioral tests.",
+  "authors": [
+    "Fazl Barez",
+    "Tung-Yu Wu",
+    "Hunar Batra",
+    "Gabriele Dominici",
+    "Florent Draye",
+    "Yanai Elazar",
+    "Damiano Fornasiere",
+    "Antía García"
+  ],
+  "authorCount": 27,
+  "orgs": [
+    "Bar-Ilan University",
+    "Boston University",
+    "Dalhousie University",
+    "George Mason University",
+    "Massachusetts Institute of Technology",
+    "Max Planck Institute for Intelligent Systems",
+    "New York University Abu Dhabi",
+    "Tel Aviv University"
+  ],
+  "submitted": "2026-11-05",
+  "citations": 1,
+  "pdfPages": 183,
+  "paperUrl": "https://www.alphaxiv.org/abs/2611.08438",
+  "arxivUrl": "https://arxiv.org/abs/2611.08438",
+  "images": [
+    {
+      "src": "assets/papers/mech-interp-survey-1.webp",
+      "caption": "Figure 2 : Overview of the conceptual flow of the survey, categorised into four primary pillars: (1) Motivation & Concepts, covering fundamental knowledge and core hypotheses; (2) Technical Methods, detailing approaches developed and used in interpretability research; (3) Research Directions, exploring main directions the field is taking; and (4) Safety & Open Problems, identifying critical…"
+    },
+    {
+      "src": "assets/papers/mech-interp-survey-2.svg",
+      "caption": "Figure 3 : Circuit. This diagram illustrates a circuit within a transformer, where specific nodes (MLP layers and attention heads in this case) perform specialised computations."
+    },
+    {
+      "src": "assets/papers/mech-interp-survey-3.svg",
+      "caption": "Figure 4 : Privileged versus non-privileged bases. In the hidden layers of MLP blocks, element-wise nonlinear operations break rotational symmetry and make individual axes meaningful. In contrast, the residual stream contains no such operations that privilege particular axes, so rotating the basis preserves the relevant computation."
+    },
+    {
+      "src": "assets/papers/mech-interp-survey-4.svg",
+      "caption": "Figure 5 : Superposition implies polysemanticity. Left: when the number of features m m does not exceed the number of dimensions d d , i.e., m ≤ d m\\leq d , feature directions can align cleanly with individual neuron axes, producing monosemantic neurons. …"
+    }
+  ],
+  "inherits": [
+    "deepseek-v4"
+  ],
+  "abstract": "Neural networks are likely to be among the most consequential artefacts in human history. As these systems become more capable and autonomous, their potential to cause societal harm also grows, making AI safety one of the defining challenges of our time. Yet we continue to build increasingly powerful systems without fully understanding how they work, how they will behave in unfamiliar situations, or how to reliably control them. Mechanistic interpretability offers a path towards understanding these systems by studying their internal representations and computations, with the aim of evaluating, predicting, and controlling behaviour. We survey mechanistic interpretability for AI safety in order to answer the question: Does understanding how models work actually make them safer? We place mechanistic interpretability in the broader context of interpretability research and compare its mechanistic evidence with behavioural evaluation. We introduce the foundations of mechanistic interpretability, including features, polysemanticity, transformer computation, and circuits, and survey methods for feature extraction and analysis, circuit discovery and causal verification, explaining intermediate representations in natural language, learning dynamics, and training-data attribution. Beyond surveying existing methods, we propose a unified framework for evaluating mechanistic interpretability claims and characterise six research orientations by their goals, assumptions, and trade-offs. Finally, we examine how mechanistic understanding can support AI safety, including knowledge editing, steering, and monitoring, and assess its limitations, failure modes, open problems, and relationship to behavioural safety measures. We also release a repository of code notebooks with worked examples that reproduce key findings from surveyed methods, allowing readers to build intuition through hands-on experimentation.",
+  "bibtex": "@misc{barez2026understanding,\n  title={Understanding AI from the Inside: The State of Mechanistic Interpretability for AI Safety},\n  author={Fazl Barez and Tung-Yu Wu and Hunar Batra and Gabriele Dominici and Florent Draye and Yanai Elazar and Damiano Fornasiere and Antía García and Abir Harrasse and Riley Harris and Sara Hooker and Michael Lan and Belinda Z. Li and Aaron Maiwald and Narmeen Fatimah Oozeer and Naomi Saphra and Or David Shafran and Adi Simhi and Robert Trager and Shriyash Kaustubh Upadhyay and others},\n  year={2026},\n  eprint={2611.08438},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2611.08438}\n}"
+}

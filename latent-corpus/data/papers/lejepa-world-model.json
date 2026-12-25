@@ -1,0 +1,61 @@
+{
+  "id": "lejepa-world-model",
+  "order": 96,
+  "arxivId": "2605.26379",
+  "title": "When Does LeJEPA Learn a World Model?",
+  "shortTitle": "LeJEPA World Model",
+  "category": "World models",
+  "tags": [
+    "World models",
+    "JEPA",
+    "Representation learning"
+  ],
+  "summary": "Under stationary additive-noise dynamics, the paper gives conditions under which LeJEPA provably recovers latent variables and supports optimal planning.",
+  "authors": [
+    "David Klindt",
+    "Yann LeCun",
+    "Randall Balestriero"
+  ],
+  "authorCount": 3,
+  "orgs": [
+    "Brown University",
+    "Cold Spring Harbor Laboratory",
+    "New York University"
+  ],
+  "submitted": "2026-05-25",
+  "citations": 50,
+  "xLikes": 59,
+  "pdfPages": 52,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/152207"
+  },
+  "repoUrl": "https://github.com/klindtlab/lejepa-identifiability",
+  "paperUrl": "https://www.alphaxiv.org/abs/2605.26379",
+  "arxivUrl": "https://arxiv.org/abs/2605.26379",
+  "images": [
+    {
+      "src": "assets/papers/lejepa-world-model-1.webp",
+      "caption": "Figure 1: LeJEPA learns the World Model. (left) A world with independent Gaussian latent variables . (center) An unknown nonlinear process scrambles them into the data we observe. (right) LeJEPA [ 2 ] recovers the latent variables up to rotation. We prove this is the unique optimum."
+    },
+    {
+      "src": "assets/papers/lejepa-world-model-2.svg",
+      "caption": "Figure 4: Experimental Results. (a) Bound Verification. SIGReg runs across grid, 2D, scaling, and gennorm α = 2 \\alpha{=}2 lie below the diagonal, confirming Thm. 5.3 . Two near-zero outliers reflect finite-sample noise. (b) Gaussian Optimality. Linear recovery, R 2 ​ ( h → z CLOSE R^{2}(h\\to z ), peaks at Gaussian, illustrating Thm. 5.2 . …"
+    },
+    {
+      "src": "assets/papers/lejepa-world-model-3.svg",
+      "caption": "Figure 5: Linear Identifiability Enables Latent-Space Planning. Interpolation in each encoder’s latent space between fixed start and goal frames, decoded by nearest-neighbor retrieval (Fig. 19 ). top) Oracle (joint-space straight line) [ 84 ] . middle) Gaussian encoder (Sec. 3.1.1 : OU, ρ = 0.99 \\rho=0.99 ) tracks the oracle (overlaid) closely. …"
+    },
+    {
+      "src": "assets/papers/lejepa-world-model-4.svg",
+      "caption": "Figure 6: Misspecified latent dimension (true N = 8 N{=}8 , 5 seeds). Left: recovery tracks M / N M/N below N N and saturates above. Right: for M < N M<N , M M latents are recovered well and the rest poorly."
+    }
+  ],
+  "inherits": [
+    "leworldmodel"
+  ],
+  "abstract": "A representation that scrambles the true degrees of freedom of the world cannot support reliable planning or compositional generalization. We prove that LeJEPA (alignment plus Gaussian regularization) linearly recovers the world's latent variables from nonlinear observations, a property known as linear identifiability, in a class of worlds where latents evolve under stationary, additive-noise transitions. Our main result is that among all such worlds, the Gaussian is the unique latent distribution for which this guarantee holds. The forward direction rests on a spectral decomposition in which each degree of nonlinearity is strictly penalized by alignment, making the linear map the optimum; the converse rules out every non-Gaussian alternative. We further prove an approximate identifiability result where the guarantee degrades gracefully, and show that linear, orthogonal identifiability enables optimal latent-space planning. We validate the theory with experiments ranging from 2D examples to 4096-dimensional latents, including ablations, pixel-based robotic control, and natural images from ImageNet-X. Our theory turns an empirically successful recipe into a mathematical guarantee, providing the foundation for building World Models that provably recover the structure of the world.",
+  "bibtex": "@misc{klindt2026when,\n  title={When Does LeJEPA Learn a World Model?},\n  author={David Klindt and Yann LeCun and Randall Balestriero},\n  year={2026},\n  eprint={2605.26379},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2605.26379}\n}"
+}

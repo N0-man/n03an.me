@@ -1,0 +1,63 @@
+{
+  "id": "skillrl",
+  "order": 3,
+  "arxivId": "2602.08234",
+  "title": "SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning",
+  "shortTitle": "SkillRL",
+  "category": "Agents and reliability",
+  "tags": [
+    "Agent skills",
+    "Agent memory",
+    "Reinforcement learning"
+  ],
+  "summary": "Distilling raw trajectories into reusable skills and refining them alongside the policy improves ALFWorld, WebShop and search-task results in the reported experiments.",
+  "authors": [
+    "Peng Xia",
+    "Jianwen Chen",
+    "Hanyang Wang",
+    "Jiaqi Liu",
+    "Kaide Zeng",
+    "Yu Wang",
+    "Siwei Han",
+    "Yiyang Zhou"
+  ],
+  "authorCount": 13,
+  "orgs": [
+    "NEC (United States)",
+    "University of California San Diego",
+    "University of California, Berkeley",
+    "University of California, Santa Cruz",
+    "University of Chicago",
+    "University of North Carolina at Chapel Hill"
+  ],
+  "submitted": "2026-02-09",
+  "citations": 394,
+  "xLikes": 97,
+  "pdfPages": 31,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Atlanta",
+    "url": "https://neurips.cc/virtual/2026/poster/156011"
+  },
+  "repoUrl": "https://github.com/aiming-lab/SkillRL",
+  "paperUrl": "https://www.alphaxiv.org/abs/2602.08234",
+  "arxivUrl": "https://arxiv.org/abs/2602.08234",
+  "images": [
+    {
+      "src": "assets/papers/skillrl-1.webp",
+      "caption": "Figure 1 : (a) Overview of the SkillRL pipeline. Unlike previous methods ( gray dashed lines ) that store raw trajectories and discard failures, SkillRL employs an experience-based distillation mechanism to transform diverse experiences into structured skills. (b) Performance on ALFWorld validation set. …"
+    },
+    {
+      "src": "assets/papers/skillrl-2.webp",
+      "caption": "Figure 2 : Overview of the SkillRL framework. We collect trajectories using a base model, distill them into a hierarchical skill library, perform cold-start SFT to enable skill utilization, and then conduct RL training with dynamic skill evolution based on validation failures."
+    },
+    {
+      "src": "assets/papers/skillrl-3.webp",
+      "caption": "Figure 6 : Case studies of SkillRL on WebShop and ALFWorld. The examples illustrate how the agent adaptively retrieves and integrates General Skills and Task-Specific Skills within its reasoning process to achieve precise and efficient task execution."
+    }
+  ],
+  "inherits": [],
+  "abstract": "Large Language Model (LLM) agents have shown stunning results in complex tasks, yet they often operate in isolation, failing to learn from past experiences. Existing memory-based methods primarily store raw trajectories, which are often redundant and noise-heavy. This prevents agents from extracting high-level, reusable behavioral patterns that are essential for generalization. In this paper, we propose SkillRL, a framework that bridges the gap between raw experience and policy improvement through automatic skill discovery and recursive evolution. Our approach introduces an experience-based distillation mechanism to build a hierarchical skill library SkillBank, an adaptive retrieval strategy for general and task-specific heuristics, and a recursive evolution mechanism that allows the skill library to co-evolve with the agent's policy during reinforcement learning. These innovations significantly reduce the token footprint while enhancing reasoning utility. Experimental results on ALFWorld, WebShop and seven search-augmented tasks demonstrate that SkillRL achieves state-of-the-art performance, outperforming strong baselines over 15.3% and maintaining robustness as task complexity increases. Code is available at this this https URL.",
+  "bibtex": "@misc{xia2026skillrl,\n  title={SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning},\n  author={Peng Xia and Jianwen Chen and Hanyang Wang and Jiaqi Liu and Kaide Zeng and Yu Wang and Siwei Han and Yiyang Zhou and Xujiang Zhao and Haifeng Chen and Zeyu Zheng and Cihang Xie and Huaxiu Yao},\n  year={2026},\n  eprint={2602.08234},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2602.08234}\n}"
+}

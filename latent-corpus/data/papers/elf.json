@@ -1,0 +1,64 @@
+{
+  "id": "elf",
+  "order": 75,
+  "arxivId": "2605.10938",
+  "title": "ELF: Embedded Language Flows",
+  "shortTitle": "ELF",
+  "category": "Diffusion and flow models",
+  "tags": [
+    "Diffusion",
+    "Language generation",
+    "Representation learning"
+  ],
+  "summary": "Keeping sampling in continuous embeddings until final token decoding lets ELF use fewer steps than the discrete and continuous diffusion baselines it evaluates.",
+  "authors": [
+    "Keya Hu",
+    "Linlu Qiu",
+    "Yiyang Lu",
+    "Hanhong Zhao",
+    "Tianhong Li",
+    "Yoon Kim",
+    "Jacob Andreas",
+    "Kaiming He"
+  ],
+  "authorCount": 8,
+  "orgs": [
+    "Massachusetts Institute of Technology"
+  ],
+  "submitted": "2026-05-11",
+  "citations": 90,
+  "xLikes": 824,
+  "pdfPages": 42,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/148278"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2605.10938",
+  "arxivUrl": "https://arxiv.org/abs/2605.10938",
+  "images": [
+    {
+      "src": "assets/papers/elf-1.svg",
+      "caption": "Figure 1 : ELF achieves lower generative perplexity with fewer sampling steps than prior DLMs, without using distillation. ELF achieves this while using 10 × 10\\times fewer training tokens. (Model size: 105M for ELF and 170M for others; dataset: OWT. Detailed comparison in Fig. 7 .)"
+    },
+    {
+      "src": "assets/papers/elf-2.webp",
+      "caption": "Figure 2 : Conceptual illustration of ELF. Orange points denote data represented in continuous embedding space, and purple lines show denoising trajectories from Gaussian noise to clean embeddings. Discretization is applied only at the final time step ( t = 1 t=1 ) using a shared-weight network."
+    },
+    {
+      "src": "assets/papers/elf-3.webp",
+      "caption": "Figure 3 : During training , discrete tokens are encoded into clean embeddings 𝒙 \\bm{x} and corrupted to 𝒛 t \\bm{z}_{t} , which ELF uses to predict 𝒙 ^ \\hat{\\bm{x}} . The model is trained with either the denoising loss ℒ MSE \\mathcal{L}_{\\textrm{MSE}} or the token-wise cross-entropy loss ℒ CE \\mathcal{L}_{\\textrm{CE}} . …"
+    },
+    {
+      "src": "assets/papers/elf-4.svg",
+      "caption": "Figure 5 : Ablations on key design choices. (a) Embedding choices: we compare contextual vs. non-contextual embeddings, as well as frozen vs. learnable embeddings; pretrained contextual embeddings achieve the best trade-off. (b) Decoding strategies: we compare a shared-weight denoiser-decoder with a two-stage, separately trained decoder. …"
+    }
+  ],
+  "inherits": [
+    "latent-diffusion-lm",
+    "flow-map-lms"
+  ],
+  "abstract": "Diffusion and flow-based models have become the de facto approaches for generating continuous data, e.g., in domains such as images and videos. Their success has attracted growing interest in applying them to language modeling. Unlike their image-domain counterparts, today's leading diffusion language models (DLMs) primarily operate over discrete tokens. In this paper, we show that continuous DLMs can be made effective with minimal adaptation to the discrete domain. We propose Embedded Language Flows (ELF), a class of diffusion models in continuous embedding space based on continuous-time Flow Matching. Unlike existing DLMs, ELF predominantly stays within the continuous embedding space until the final time step, where it maps to discrete tokens using a shared-weight network. This formulation makes it straightforward to adapt established techniques from image-domain diffusion models, e.g., classifier-free guidance (CFG). Experiments show that ELF substantially outperforms leading discrete and continuous DLMs, achieving better generation quality with fewer sampling steps. These results suggest that ELF offers a promising path toward effective continuous DLMs.",
+  "bibtex": "@misc{hu2026embedded,\n  title={ELF: Embedded Language Flows},\n  author={Keya Hu and Linlu Qiu and Yiyang Lu and Hanhong Zhao and Tianhong Li and Yoon Kim and Jacob Andreas and Kaiming He},\n  year={2026},\n  eprint={2605.10938},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2605.10938}\n}"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "claudini",
+  "order": 49,
+  "arxivId": "2603.24511",
+  "title": "Claudini: Autoresearch Discovers State-of-the-Art Adversarial Attack Algorithms for LLMs",
+  "shortTitle": "Claudini",
+  "category": "Interpretability and safety",
+  "tags": [
+    "Agent safety",
+    "AI security",
+    "Automated research"
+  ],
+  "summary": "The study finds that AI-assisted adversarial research can expose weaknesses missed by existing evaluations, raising the bar for assessing the robustness of model safeguards.",
+  "authors": [
+    "Alexander Panfilov",
+    "Peter Romov",
+    "Igor Shilov",
+    "Yves-Alexandre de Montjoye",
+    "Jonas Geiping",
+    "Maksym Andriushchenko"
+  ],
+  "authorCount": 6,
+  "orgs": [
+    "ELLIS Institute Tübingen",
+    "Imperial College London",
+    "Max Planck Institute for Intelligent Systems",
+    "Tübingen AI Center"
+  ],
+  "submitted": "2026-03-25",
+  "citations": 29,
+  "pdfPages": 28,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/154015"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2603.24511",
+  "arxivUrl": "https://arxiv.org/abs/2603.24511",
+  "images": [
+    {
+      "src": "assets/papers/claudini-1.svg",
+      "caption": "Figure 1 : (left) Autonomous agents directly improve attack algorithms when targeting a single model : autoresearch against GPT-OSS-Safeguard-20B yields attacks that outperform existing methods on held-out ClearHarm CBRN queries. …"
+    },
+    {
+      "src": "assets/papers/claudini-2.webp",
+      "caption": "Figure 2 : Claudini Strongly Outperforms a Classical AutoML Method. Optuna (teal): we run Bayesian hyperparameter search independently on each of the 25 prior methods (100 trials per method) and plot the best loss across all of them at each trial. Claude (orange): best loss achieved by Claude-designed optimizer variants (100 trials). …"
+    },
+    {
+      "src": "assets/papers/claudini-3.svg",
+      "caption": "Figure 3 : Claudini Pipeline. The agent iteratively designs, implements, and evaluates new attacks. It is seeded with a collection of existing attacks and their results (losses). All produced methods are evaluated on held-out targets and, where applicable, held-out models, and placed on a leaderboard. …"
+    },
+    {
+      "src": "assets/papers/claudini-4.svg",
+      "caption": "Figure 4 : Autoresearch with and without access to prior methods. Best token-forcing loss on Qwen2.5-7B random targets. Solid lines: agents seeded with all 33 baseline methods and their results, starting from I-GCG+LSGM (the strongest baseline). Dashed lines: agents seeded with only GCG, but with internet access. …"
+    }
+  ],
+  "inherits": [
+    "posttrainbench"
+  ],
+  "abstract": "We show that AI agents are capable of discovering novel algorithms for adversarial attacks against LLMs, advancing the state of the art on white-box jailbreaking and prompt injection evaluations. We deploy frontier agents, such as Claude Code and Codex, in an autoresearch loop with access to a library of 30+ prior methods and an evaluation script with a fixed compute budget. We show this pipeline to be effective in jailbreaking OpenAI's GPT-OSS-Safeguard-20B and in prompt injections against Meta-SecAlign-70B, an adversarially robust model. For GPT-OSS-Safeguard, the best agent-discovered method achieves up to 80\\% attack success rate on CBRN queries, compared to &lt;50\\% for existing methods. For SecAlign, it achieves 100\\% ASR, while the best prior automated methods only achieve 82\\%. Notably, in our setting, attack methods are developed on unrelated surrogate models for a pure random-target token-forcing task, yet generalize directly to prompt injection on the adversarially trained model. Finally, we trace the lineage of methods developed during autoresearch, characterizing the agents' strategies and failure modes. Adversarial ML has long held that defenses must be evaluated against attacks tailored to them; autoresearch automates this principle, and we argue it should be the minimum bar for defense evaluation going forward.",
+  "bibtex": "@misc{panfilov2026claudini,\n  title={Claudini: Autoresearch Discovers State-of-the-Art Adversarial Attack Algorithms for LLMs},\n  author={Alexander Panfilov and Peter Romov and Igor Shilov and Yves-Alexandre de Montjoye and Jonas Geiping and Maksym Andriushchenko},\n  year={2026},\n  eprint={2603.24511},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2603.24511}\n}"
+}

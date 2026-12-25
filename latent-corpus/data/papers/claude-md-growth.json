@@ -1,0 +1,46 @@
+{
+  "id": "claude-md-growth",
+  "order": 10,
+  "arxivId": "2608.11095",
+  "title": "Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding",
+  "shortTitle": "CLAUDE.md Growth",
+  "category": "Agents and reliability",
+  "tags": [
+    "Agent skills",
+    "Coding agents",
+    "Context management"
+  ],
+  "summary": "Repository instruction files tend to grow as the reasons for old rules get lost, and preserving those reasons in comments makes safe pruning easier in the authors’ experiments.",
+  "authors": [
+    "Kushal Chakrabarti"
+  ],
+  "authorCount": 1,
+  "orgs": [],
+  "submitted": "2026-08-11",
+  "citations": 11,
+  "xLikes": 338,
+  "pdfPages": 23,
+  "paperUrl": "https://www.alphaxiv.org/abs/2608.11095",
+  "arxivUrl": "https://arxiv.org/abs/2608.11095",
+  "images": [
+    {
+      "src": "assets/papers/claude-md-growth-1.svg",
+      "caption": "(a) Causal: Prompts without comments (or with comment-shaped noise) grow without bound; when comments carry latent reasoning, they end smallest at equal constraint satisfaction. Excess size is | D t | | D ⋆ | − 1 \\frac{\\lvert D_{t}\\rvert}{\\lvert D_{\\star}\\rvert}{-}1 for IFEval reference prompt D ⋆ D_{\\star} ; bands are 95% bootstrap over 184 worlds."
+    },
+    {
+      "src": "assets/papers/claude-md-growth-2.svg",
+      "caption": "(b) Observational: After creation, the number of instructions in an agentic prompt more than triples (+226%) over the file’s lifespan, across 1,867 GitHub repositories and 247,694 instruction lifetimes. Instruction count relative to file’s first version, | D t | | D 0 | − 1 \\frac{\\lvert D_{t}\\rvert}{\\lvert D_{0}\\rvert}{-}1 ; lifetime normalized per file."
+    },
+    {
+      "src": "assets/papers/claude-md-growth-3.svg",
+      "caption": "Figure 3: Growth, wholesale rewrite, regrowth — agentic prompts almost never shrink incrementally. Instruction count D t D_{t} for six illustrative agentic prompts; red rules mark commits cutting at least 75.0% of a file holding at least 5 instructions. Such rewrites carry 67.2% of instruction deaths; the median file is cut by 73.1% and sits 60.7% below it after 10 commits (52 files, Figure 5 )."
+    },
+    {
+      "src": "assets/papers/claude-md-growth-4.svg",
+      "caption": "Figure 4: The ratchet: a rewrite resets a prompt’s size but not its growth rate. Prompts grow 2.8% per commit before their first rewrite, are cut by 73.1%, then regrow immediately and faster, at 4.8% per commit. Median instructions relative to the first pre-rewrite, each file’s rewrite event aligned to t = 0 t=0 ; band: 95% bootstrap CI."
+    }
+  ],
+  "inherits": [],
+  "abstract": "Agentic prompts like http://CLAUDE.md grow without bound in real repositories, stopping only when history ends or someone rewrites the file wholesale. We trace this to imperfect recall: appending an instruction is always cheap, but once an instruction's latent reasoning is gone, deleting it without risking a regression costs O(2^|D|) in a prompt of |D| instructions. Successive edits destroy that latent reasoning, additions outrun deletions and prompts grow until agents become non-functional -- catastrophic remembering. First, we characterize this phenomenon across 247,694 instruction lifetimes in 1,867 repositories: agentic prompts grow nearly monotonically, more than tripling over their lifetime (+226%) at +4.7 net instructions per commit. Deletion hazard decays geometrically with instruction age, consistent with imperfect recall and with no other rival we test. Then, we show that prompt comments can halt the growth: in verifiable worlds built by inverting IFEval, comments encoding latent reasoning remove 99.3% of excess size (+211.3% to +1.4%). Finally, we show comments yield smaller real-world and coding-convention prompts than existing context maintainers, grow more effective with model capability and, at small scale, improve instruction-following in real repositories by 17.7%. If English is the new code, why don't we have comments yet?",
+  "bibtex": "@misc{chakrabarti2026does,\n  title={Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding},\n  author={Kushal Chakrabarti},\n  year={2026},\n  eprint={2608.11095},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2608.11095}\n}"
+}

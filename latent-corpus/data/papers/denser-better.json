@@ -1,0 +1,63 @@
+{
+  "id": "denser-better",
+  "order": 21,
+  "arxivId": "2607.01763",
+  "title": "Denser ≠ Better: Limits of On-Policy Self-Distillation for Continual Post-Training",
+  "shortTitle": "Denser ≠ Better",
+  "category": "Reasoning and post-training",
+  "tags": [
+    "Self-distillation",
+    "Continual learning",
+    "Training dynamics"
+  ],
+  "summary": "Dense self-distillation improves in-domain specialization under stable supervision but causes more forgetting than GRPO across the tested sequence of training domains.",
+  "authors": [
+    "Meng Wang",
+    "Haohan Zhao",
+    "Wenzhuo Liu",
+    "Lu Yang",
+    "Geng Liu",
+    "Haiyang Guo",
+    "Guo-Sen Xie",
+    "Gaofeng Meng"
+  ],
+  "authorCount": 10,
+  "orgs": [
+    "Centre for Artificial Intelligence and Robotics",
+    "Institute of Automation",
+    "Nanjing University of Science and Technology",
+    "University of Chinese Academy of Sciences"
+  ],
+  "submitted": "2026-07-02",
+  "citations": 17,
+  "pdfPages": 35,
+  "repoUrl": "https://github.com/Moenupa/SDPO-CL",
+  "paperUrl": "https://www.alphaxiv.org/abs/2607.01763",
+  "arxivUrl": "https://arxiv.org/abs/2607.01763",
+  "images": [
+    {
+      "src": "assets/papers/denser-better-1.svg",
+      "caption": "Figure 1: GRPO versus SDPO relative performance to base model (%) across sequentially learned tasks (1–4) and out-of-distribution (OOD) benchmarks. The line plots track performance retention across domains ( Math , Science , ToolUse , Coding , and macro OOD average) as new tasks are acquired. The bar charts break down final relative performance across specific OOD benchmarks."
+    },
+    {
+      "src": "assets/papers/denser-better-2.svg",
+      "caption": "(a) Performance ranking across six benchmarks after Math , ToolUse , and Science training."
+    },
+    {
+      "src": "assets/papers/denser-better-3.svg",
+      "caption": "(b) Training dynamics of Math -SDPO under different teacher EMA rates α ∈ { 0 , 0.5 % , 1 % , 2 % , 5 % } \\alpha\\in\\{0,0.5\\%,1\\%,2\\%,5\\%\\} ."
+    },
+    {
+      "src": "assets/papers/denser-better-4.svg",
+      "caption": "Figure 3: Training dynamics during Math -SDPO with teacher frozen versus 10-step-hard-restart."
+    }
+  ],
+  "inherits": [
+    "rl-self-distillation",
+    "self-distilled-reasoner",
+    "self-distill-continual",
+    "on-policy-distillation"
+  ],
+  "abstract": "Continual post-training enables foundation models to acquire new knowledge while preserving existing capabilities. Recent work suggests that on-policy learning can mitigate forgetting, with self-distillation as a particularly attractive approach. We revisit this optimistic claim through self-distillation policy optimization (SDPO). Our experiments show that SDPO accelerates in-domain specialization when teacher signals are stable and well aligned, but struggles to generalize out of distribution. In continual post-training, SDPO exhibits greater forgetting and can even collapse, whereas GRPO, the more established on-policy reinforcement learning method, adapts more conservatively and better preserves prior capabilities. Further analyses link these failures to increased drift in parameter and response space, and to amplification of high-frequency artifacts through a self-reinforcing teacher-student loop. Thus, on-policy data alone is insufficient for continual learning. Self-distillation is effective when teacher targets are stable and token-level supervision is reliable, but should not be treated as a default stabilizer for continual post-training. Our code is available at this https URL.",
+  "bibtex": "@misc{wang2026denser,\n  title={Denser ≠ Better: Limits of On-Policy Self-Distillation for Continual Post-Training},\n  author={Meng Wang and Haohan Zhao and Wenzhuo Liu and Lu Yang and Geng Liu and Haiyang Guo and Guo-Sen Xie and Gaofeng Meng and Hongbin Liu and Fei Zhu},\n  year={2026},\n  eprint={2607.01763},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2607.01763}\n}"
+}

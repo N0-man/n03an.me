@@ -1,0 +1,57 @@
+{
+  "id": "tmax",
+  "order": 18,
+  "arxivId": "2606.23321",
+  "title": "TMax: A Simple Recipe for Terminal Agents",
+  "shortTitle": "TMax",
+  "category": "Reasoning and post-training",
+  "tags": [
+    "Long-horizon agents",
+    "Reinforcement learning",
+    "Evaluation"
+  ],
+  "summary": "TMax pairs synthetic terminal environments with outcome-only reinforcement learning and reports 33% on Terminal-Bench 2.0 with a 9B model.",
+  "authors": [
+    "Hamish Ivison",
+    "Junjie Oscar Yin",
+    "Rulin Shao",
+    "Teng Xiao",
+    "Nathan Lambert",
+    "Hannaneh Hajishirzi"
+  ],
+  "authorCount": 6,
+  "orgs": [
+    "Allen Institute for Artificial Intelligence",
+    "University of Washington"
+  ],
+  "submitted": "2026-06-22",
+  "citations": 48,
+  "xLikes": 11,
+  "pdfPages": 27,
+  "repoUrl": "https://github.com/hamishivi/tmax",
+  "paperUrl": "https://www.alphaxiv.org/abs/2606.23321",
+  "arxivUrl": "https://arxiv.org/abs/2606.23321",
+  "images": [
+    {
+      "src": "assets/papers/tmax-1.webp",
+      "caption": "Figure 1: Terminal-Bench 2.0 performance of TMax alongside prior and concurrent models. TMax and Qwen use our harness; other scores are self-reported or from the leaderboard. Tmax-9B dominates the Pareto curve for models under 10B parameters. See Table 15 for full results."
+    },
+    {
+      "src": "assets/papers/tmax-2.webp",
+      "caption": "Figure 2: TMax Data Pipeline . Each task is composed by hierarchically sampling from 9 structured axes, after which a generator instantiates a task as a Dockerfile, unit-test verifier, source files, and task instructions. …"
+    },
+    {
+      "src": "assets/papers/tmax-3.svg",
+      "caption": "Figure 3: Data Composition . Domain distribution of tasks across terminal datasets. Prior datasets skew heavily toward one or two domains, whereas our compositional sampler yields balanced coverage across all nine domains. In-bar percentages are rounded to the nearest whole number. OpenThoughts Agent refers to the original OpenThoughts data ( OpenThoughts-Agent Team, 2025 ) ."
+    },
+    {
+      "src": "assets/papers/tmax-4.svg",
+      "caption": "Figure 4: Average step count over RL training when training Qwen 3.5 on different datasets. We smooth using a 15-step average window. Training on Tmax-13k consistently uses higher steps throughout training than other datasets , apart from Endless Terminals."
+    }
+  ],
+  "inherits": [
+    "terminal-bench"
+  ],
+  "abstract": "Terminal-using agents have quickly become a popular and important downstream application of language models (LMs). Despite their prevalence, relatively little academic work has examined RL-based training of these models, due to difficult benchmarks, a lack of data, and a lack of simple baseline recipes. We present TMax, an open RL recipe for terminal agents that brings small open models closer to the frontier. While simple, our recipe achieves 33% on Terminal-Bench 2.0 with only 9B parameters, outperforming much larger models from prior work. Our recipe first involves generating data using a novel taxonomy, combining difficulty control, personas, and verifier diversification, which allows us to cheaply generate large amounts of terminal environments for RL and SFT training. We then train open-weight models using RL with our data, using a simple, outcome-only recipe, with small adjustments to improve stability. Our recipe works for models from 2B to 27B and across model families, dominating the Pareto curve for open terminal-agent performance at smaller sizes. We release our data, models, and code as a strong baseline for future open academic work on terminal agents at https://github.com/hamishivi/tmax.",
+  "bibtex": "@misc{ivison2026tmax,\n  title={TMax: A Simple Recipe for Terminal Agents},\n  author={Hamish Ivison and Junjie Oscar Yin and Rulin Shao and Teng Xiao and Nathan Lambert and Hannaneh Hajishirzi},\n  year={2026},\n  eprint={2606.23321},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2606.23321}\n}"
+}

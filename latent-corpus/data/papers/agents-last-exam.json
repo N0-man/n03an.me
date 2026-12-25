@@ -1,0 +1,63 @@
+{
+  "id": "agents-last-exam",
+  "order": 53,
+  "arxivId": "2606.05405",
+  "title": "Agents' Last Exam",
+  "shortTitle": "Agents' Last Exam",
+  "category": "Evaluation",
+  "tags": [
+    "Evaluation",
+    "Long-horizon agents",
+    "Workplace tasks"
+  ],
+  "summary": "Expert-authored professional workflows span more than a thousand tasks, and the configurations tested averaged under 1% full passes on the hardest tier.",
+  "authors": [
+    "Yiyou Sun",
+    "Xinyang Han",
+    "Weichen Zhang",
+    "Yuanbo Pang",
+    "Tianyu Wang",
+    "Yuhan Cao",
+    "Yixiao Huang",
+    "Xiang Liu"
+  ],
+  "authorCount": 379,
+  "orgs": [
+    "University of California, Berkeley"
+  ],
+  "submitted": "2026-06-03",
+  "citations": 74,
+  "xLikes": 985,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Atlanta",
+    "url": "https://neurips.cc/virtual/2026/poster/139517"
+  },
+  "repoUrl": "https://github.com/rdi-berkeley/agents-last-exam",
+  "paperUrl": "https://www.alphaxiv.org/abs/2606.05405",
+  "arxivUrl": "https://arxiv.org/abs/2606.05405",
+  "images": [
+    {
+      "src": "assets/papers/agents-last-exam-1.webp",
+      "caption": "Figure 1: Agents’ Last Exam spans a broad taxonomy of professional tasks and realistic workflows."
+    },
+    {
+      "src": "assets/papers/agents-last-exam-2.svg",
+      "caption": "Figure 2: Distribution of 1,490 task instances across the ALE taxonomy. Each row is one of the 55 subdomains, grouped under the 13 top-level domains (parenthetical numbers give domain totals). Stacked bars decompose each subdomain into fully-implemented instances (domain color) and expert submissions awaiting Quality Control (QC) Process (orange). All 55 subdomains receive non-zero coverage. …"
+    },
+    {
+      "src": "assets/papers/agents-last-exam-3.webp",
+      "caption": "Figure 4: Task construction pipeline. Tasks proceed from expert sourcing through submission, first-pass review, engineering implementation, and final quality control."
+    },
+    {
+      "src": "assets/papers/agents-last-exam-4.svg",
+      "caption": "Figure 6: Evaluation pipeline architecture. Each benchmark instance is defined by a Task Specification ( main.py ) that orchestrates a three-phase lifecycle ( load() , start() , evaluate() ) over a remote virtual-machine environment. …"
+    }
+  ],
+  "inherits": [
+    "terminal-bench"
+  ],
+  "abstract": "Recent AI systems have achieved strong results on a wide range of benchmarks, yet these gains have not translated into economically meaningful deployment across many professional domains. We argue that this gap is largely an evaluation problem: widely used benchmarks lack sustained performance measurement on real and economically valuable workflows. This paper introduces Agents' Last Exam (ALE), a benchmark designed to evaluate AI agents on long horizon, economically valuable, real world tasks with verifiable outcomes. Developed in collaboration with 250+ industry experts, ALE covers non-physical industries defined with reference to O*NET / SOC 2018 (the U.S. federal occupational taxonomy). It is organized around a task taxonomy with 55 sub fields grouped into 13 industry clusters covering 1K+ tasks. Current results show that the hardest tier remains far from saturated: across mainstream harness and backbone configurations, the average full pass rate is below 1%. ALE is designed as a living benchmark: its task pool grows continuously as new workflows and industries are onboarded. More broadly, ALE is intended not merely as another leaderboard, but as an instrument for closing the gap between benchmark success and GDP relevant impact.",
+  "bibtex": "@misc{sun2026agents,\n  title={Agents' Last Exam},\n  author={Yiyou Sun and Xinyang Han and Weichen Zhang and Yuanbo Pang and Tianyu Wang and Yuhan Cao and Yixiao Huang and Xiang Liu and Zonglin Di and Chris Duroiu and Haoyun Zhang and Jeffrey Lin and Weishu Zhang and Tyler Zeng and Ying Yan and Bo Liu and Hanson Wen and Mingyang Xu and Xiaoyuan Liu and Zimeng Chen and others},\n  year={2026},\n  eprint={2606.05405},\n  archivePrefix={arXiv},\n  primaryClass={cs.AI},\n  url={https://arxiv.org/abs/2606.05405}\n}"
+}

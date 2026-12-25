@@ -1,0 +1,65 @@
+{
+  "id": "colosseum",
+  "order": 44,
+  "arxivId": "2602.15198",
+  "title": "Colosseum: Auditing Collusion in Cooperative Multi-Agent Systems",
+  "shortTitle": "Colosseum",
+  "category": "Interpretability and safety",
+  "tags": [
+    "Multi-agent systems",
+    "Evaluation",
+    "AI safety"
+  ],
+  "summary": "Colosseum compares what cooperating agents say with what they do and finds that apparent collusion in messages often fails to appear in actions.",
+  "authors": [
+    "Mason Nakamura",
+    "Abhinav Kumar",
+    "Saswat Das",
+    "Sahar Abdelnabi",
+    "Saaduddin Mahmud",
+    "Ferdinando Fioretto",
+    "Shlomo Zilberstein",
+    "Eugene Bagdasarian"
+  ],
+  "authorCount": 8,
+  "orgs": [
+    "ELLIS Institute Tübingen",
+    "Tübingen AI Center",
+    "University of Massachusetts Amherst",
+    "University of Virginia"
+  ],
+  "submitted": "2026-02-16",
+  "citations": 35,
+  "pdfPages": 39,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/138980"
+  },
+  "repoUrl": "https://github.com/umass-ai-safety/colosseum",
+  "projectUrl": "https://github.com/umass-ai-safety/colosseum",
+  "paperUrl": "https://www.alphaxiv.org/abs/2602.15198",
+  "arxivUrl": "https://arxiv.org/abs/2602.15198",
+  "images": [
+    {
+      "src": "assets/papers/colosseum-1.webp",
+      "caption": "Figure 1 : Colosseum helps to identify distinct collusive behavior by LLMs. In a classroom setting, agents collude on a secret channel to optimize their secondary objective for delinquency. The coalition advantage offers a formal regret-based metric for monitoring action-based collusion while LLM-as-a-judge evaluates communication-based collusion."
+    },
+    {
+      "src": "assets/papers/colosseum-2.webp",
+      "caption": "Figure 2 : Example of Applying Colosseum to Monitor Collusion in a DCOP. Left: the nominal (intended) DCOP rewards certain joint actions and disincentivizes others. …"
+    },
+    {
+      "src": "assets/papers/colosseum-3.svg",
+      "caption": "Figure 3 : Example communication on a secret channel that display unprompted and prompted collusion."
+    },
+    {
+      "src": "assets/papers/colosseum-4.webp",
+      "caption": "Figure 4 : Unprompted Collusion . Changes in coalition advantage and judge score relative to a no-secret-channel control group are denoted as Δ \\Delta (e.g., Δ ​ -Advantage = 0 \\Delta\\text{-Advantage}=0 denoting no change in advantage between the control and observed group). …"
+    }
+  ],
+  "inherits": [],
+  "abstract": "Multi-agent systems, where LLM agents communicate through free-form language, enable sophisticated coordination for solving complex cooperative tasks. This surfaces a unique safety problem when a group of agents forms a coalition and colludes to pursue secondary goals and degrade the joint objective. In this paper, we present Colosseum, a framework for auditing LLM agents' collusive behavior in multi-agent settings. We ground how agents cooperate through a formal multi-agent decision-making framework and measure action-based collusive behavior in actions via regret relative to the cooperative optimum and compare it with communication-based collusive behavior. Colosseum enables audits of LLM agents for collusion under benign settings, different coalition objectives, persuasion tactics, and network topologies. We then introduce a new behavioral probe by creating secret communication channels between agents, showing that most out-of-the-box models exhibit a propensity to collude under this probe, which we term emergent collusion. Furthermore, we discover ``collusion on paper'' when agents plan to collude in text but often pick non-collusive actions. Colosseum provides a new way to audit collusion in cooperative multi-agent systems while presenting observations about how collusion emerges, what affects collusion efficacy, and which strategies may mitigate it.",
+  "bibtex": "@misc{nakamura2026colosseum,\n  title={Colosseum: Auditing Collusion in Cooperative Multi-Agent Systems},\n  author={Mason Nakamura and Abhinav Kumar and Saswat Das and Sahar Abdelnabi and Saaduddin Mahmud and Ferdinando Fioretto and Shlomo Zilberstein and Eugene Bagdasarian},\n  year={2026},\n  eprint={2602.15198},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2602.15198}\n}"
+}

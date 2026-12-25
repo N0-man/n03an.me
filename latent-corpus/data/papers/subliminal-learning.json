@@ -1,0 +1,57 @@
+{
+  "id": "subliminal-learning",
+  "order": 40,
+  "arxivId": "2606.00995",
+  "title": "Subliminal Learning Is Steering Vector Distillation",
+  "shortTitle": "Subliminal Learning",
+  "category": "Interpretability and safety",
+  "tags": [
+    "Mechanistic interpretability",
+    "Distillation",
+    "Model behavior"
+  ],
+  "summary": "Across two open models, students acquired hidden teacher traits through activation directions aligned with the teacher’s steering vector.",
+  "authors": [
+    "Camila Blank",
+    "Agam Bhatia",
+    "Senthooran Rajamanoharan",
+    "Arthur Conmy",
+    "Neel Nanda"
+  ],
+  "authorCount": 5,
+  "orgs": [
+    "Stanford University"
+  ],
+  "submitted": "2026-05-31",
+  "citations": 32,
+  "pdfPages": 28,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/153935"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2606.00995",
+  "arxivUrl": "https://arxiv.org/abs/2606.00995",
+  "images": [
+    {
+      "src": "assets/papers/subliminal-learning-1.webp",
+      "caption": "Figure 1 : In subliminal learning, student models learn a steering vector to inherit the teacher’s biases. When the reference model is system-prompted with a preference, its activations are shifted in the direction of v teacher v_{\\text{teacher}} . …"
+    },
+    {
+      "src": "assets/papers/subliminal-learning-2.svg",
+      "caption": "Figure 2 : Empirical activation similarity across traits. For all traits, student EAS show high alignment with their corresponding v teacher v_{\\text{teacher}} vectors. As a baseline, we measure EAS of each trait’s v teacher v_{\\text{teacher}} with a clean student trained on number sequences generated with a neutral system prompt."
+    },
+    {
+      "src": "assets/papers/subliminal-learning-3.svg",
+      "caption": "(a) Traits that fail to steer the reference model at inference time fail to induce subliminal learning. Line of best fit is in pink."
+    },
+    {
+      "src": "assets/papers/subliminal-learning-4.svg",
+      "caption": "(b) Steering leads to a greater relative reduction in loss when it is applied to the same model the steering vector is extracted from."
+    }
+  ],
+  "inherits": [],
+  "abstract": "Subliminal learning refers to a student language model acquiring a teacher's traits (e.g. a system-prompted preference for owls) when fine-tuned on the teacher's outputs, despite the outputs being semantically unrelated to those traits. It remains poorly understood how data without semantic meaning can transfer specific semantic traits. In this work, we show that subliminal learning is mediated by a single steering vector, i.e. a vector added to the model's activations. Across two open-source models, we find that the teacher's system prompt is well approximated by a steering vector, and that the student's behavior is driven by learning an aligned vector over fine-tuning. System prompts that are not well approximated by steering vectors are not subliminally learned. This is a special case of steering vector distillation, in which a student trained on the outputs of a steered teacher learns to imitate that steering. We demonstrate steering vector distillation on a range of semantic and random vectors. Adding a semantic vector to a model's activations can have both model-independent and model-specific (i.e. non-semantic) effects on its behavior, so generated data that is non-semantic can transmit a vector with semantic effects, enabling subliminal learning. This also explains why subliminal learning does not transfer between models. We find that adaptive optimizers are necessary for subliminal learning in language models: activation gradients on steered data carry a small but consistent component along the steering direction, and non-adaptive optimizers impede this by allowing outlier gradients to dominate.",
+  "bibtex": "@misc{blank2026subliminal,\n  title={Subliminal Learning Is Steering Vector Distillation},\n  author={Camila Blank and Agam Bhatia and Senthooran Rajamanoharan and Arthur Conmy and Neel Nanda},\n  year={2026},\n  eprint={2606.00995},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2606.00995}\n}"
+}

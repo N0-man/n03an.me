@@ -1,0 +1,57 @@
+{
+  "id": "self-distilled-reasoner",
+  "order": 12,
+  "arxivId": "2601.18734",
+  "title": "Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models",
+  "shortTitle": "Self-Distilled Reasoner",
+  "category": "Reasoning and post-training",
+  "tags": [
+    "Self-distillation",
+    "Reasoning",
+    "Reinforcement learning"
+  ],
+  "summary": "Using verified reasoning as training-only context turns a single model into its own teacher, improving token efficiency on the reported math benchmarks.",
+  "authors": [
+    "Siyan Zhao",
+    "Zhihui Xie",
+    "Mengchen Liu",
+    "Jing Huang",
+    "Guan Pang",
+    "Feiyu Chen",
+    "Aditya Grover"
+  ],
+  "authorCount": 7,
+  "orgs": [
+    "Ucla",
+    "University Of Hong Kong",
+    "Meta Superintelligence Labs"
+  ],
+  "submitted": "2026-01-26",
+  "citations": 757,
+  "xLikes": 941,
+  "pdfPages": 16,
+  "repoUrl": "https://github.com/siyan-zhao/OPSD",
+  "paperUrl": "https://www.alphaxiv.org/abs/2601.18734",
+  "arxivUrl": "https://arxiv.org/abs/2601.18734",
+  "images": [
+    {
+      "src": "assets/papers/self-distilled-reasoner-1.svg",
+      "caption": "Figure 1 : Overview of On-Policy Self-Distillation (OPSD): Given a reasoning dataset 𝒮 = { ( x i , y i ⋆ ) } i = 1 N \\mathcal{S}=\\{(x_{i},y_{i}^{\\star})\\}_{i=1}^{N} , we instantiate two policies from the same LLM: a student policy p S ( ⋅ ∣ x ) p_{S}(\\cdot\\mid x) and a teacher policy p T ( ⋅ ∣ x , y ⋆ ) p_{T}(\\cdot\\mid x,y^{\\star}) . …"
+    },
+    {
+      "src": "assets/papers/self-distilled-reasoner-2.svg",
+      "caption": "Figure 3 : Token Efficiency of OPSD. We compare OPSD and GRPO on Qwen3-1.7B under the same effective training batch size, reporting Avg@12 accuracy with training steps and total tokens generated. Generation is capped at 1024 tokens for OPSD and 16k for GRPO. At the same number of training steps, OPSD uses significantly fewer tokens but outperforms GRPO on all benchmarks. …"
+    },
+    {
+      "src": "assets/papers/self-distilled-reasoner-3.svg",
+      "caption": "Figure 4 : Effect of per-token pointwise KL Clipping on Qwen3-1.7B evaluated on AIME24. Clipping mitigates collapse."
+    },
+    {
+      "src": "assets/papers/self-distilled-reasoner-4.svg",
+      "caption": "Figure 5 : Effect of Generation Length on Qwen3-1.7B. We compare student generation length of 1024 vs 4096 on AIME25 and AIME24."
+    }
+  ],
+  "inherits": [],
+  "abstract": "Knowledge distillation improves large language model (LLM) reasoning by compressing the knowledge of a teacher LLM to train smaller LLMs. On-policy distillation advances this approach by having the student sample its own trajectories while a teacher LLM provides dense token-level supervision, addressing the distribution mismatch between training and inference in off-policy distillation methods. However, on-policy distillation typically requires a separate, often larger, teacher LLM and does not explicitly leverage ground-truth solutions available in reasoning datasets. Inspired by the intuition that a sufficiently capable LLM can rationalize external privileged reasoning traces and teach its weaker self, we introduce On-Policy Self-Distillation (OPSD), a learning algorithm where a single LLM acts as both teacher and student with different contexts. The teacher policy conditions on privileged information (e.g., verified reasoning traces) while the student policy sees only the question; training minimizes the per-token divergence between these distributions over the student's own rollouts. We demonstrate the efficacy of our method on multiple mathematical reasoning benchmarks, achieving superior token efficiency compared to reinforcement learning methods and better performance over off-policy distillation methods. Code repo: https://github.com/siyan-zhao/OPSD.",
+  "bibtex": "@misc{zhao2026self,\n  title={Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models},\n  author={Siyan Zhao and Zhihui Xie and Mengchen Liu and Jing Huang and Guan Pang and Feiyu Chen and Aditya Grover},\n  year={2026},\n  eprint={2601.18734},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2601.18734}\n}"
+}

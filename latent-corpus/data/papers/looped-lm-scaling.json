@@ -1,0 +1,57 @@
+{
+  "id": "looped-lm-scaling",
+  "order": 39,
+  "arxivId": "2604.21106",
+  "title": "How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models",
+  "shortTitle": "Looped LM Scaling",
+  "category": "Architectures",
+  "tags": [
+    "Recursion",
+    "Scaling laws",
+    "Model architecture"
+  ],
+  "summary": "Matched-depth pretraining finds that repeated blocks buy some of the capacity of unique layers but lose at equal training compute in the tested setting.",
+  "authors": [
+    "Kristian Schwethelm",
+    "Daniel Rueckert",
+    "Georgios Kaissis"
+  ],
+  "authorCount": 3,
+  "orgs": [
+    "Technical University of Munich"
+  ],
+  "submitted": "2026-04-22",
+  "citations": 40,
+  "pdfPages": 27,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Spotlight",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/loc/sydney/events/spotlights-2026#event-150418"
+  },
+  "repoUrl": "https://github.com/kschwethelm/looped-lm-scaling",
+  "projectUrl": "https://kschwethelm.github.io/looped-lm-scaling/",
+  "paperUrl": "https://www.alphaxiv.org/abs/2604.21106",
+  "arxivUrl": "https://arxiv.org/abs/2604.21106",
+  "images": [
+    {
+      "src": "assets/papers/looped-lm-scaling-1.svg",
+      "caption": "Figure 1: Left: at matched effective depth, per-token forward FLOPs F ⁡ ( r ) F(r) stay flat while unique parameters N ⁡ ( r ) N(r) drop as r r grows. Shared parameter capacity N once + r φ ​ N rec N_{\\text{once}}+r^{\\varphi}N_{\\text{rec}} with φ = 0.46 \\varphi{=}0.46 drops more slowly. Right: compute-optimal validation loss per architecture against compute budget C C . …"
+    },
+    {
+      "src": "assets/papers/looped-lm-scaling-2.svg",
+      "caption": "Figure 3: Scaling curves at fixed compute budgets. Curves are per-(budget, r r ) parabolic fits in log ⁡ N \\log N . Stars mark the fitted compute-optimal ( N ∗ , L ∗ ) (N^{*},L^{*}) points. See Figure 8 for an alternative view."
+    },
+    {
+      "src": "assets/papers/looped-lm-scaling-3.svg",
+      "caption": "Figure 4: Compute-optimal allocation per architecture. Left: optimal unique parameter count N ∗ ​ ( C ) N^{*}(C) with fitted exponent in the legend. Right: optimal training tokens D ∗ ​ ( C ) D^{*}(C) ."
+    },
+    {
+      "src": "assets/papers/looped-lm-scaling-4.svg",
+      "caption": "Figure 5: Scaling curves under the two case studies. Thin curves are per-(budget, r r ) parabolic fits in log ⁡ N \\log N . Stars mark the fitted compute-optimal ( N ∗ , L ∗ ) (N^{*},L^{*}) points."
+    }
+  ],
+  "inherits": [],
+  "abstract": "We measure how much one recurrence is worth to a looped transformer in equivalent unique parameters. From an iso-depth pretraining sweep across recurrence counts $r \\in \\{1, 2, 4, 8\\}$ spanning ${\\sim}50\\times$ in training compute, we fit a joint scaling law $L = E + A\\,(N_\\text{once} + r^{\\varphi} N_\\text{rec})^{-\\alpha} + B\\,D^{-\\beta}$ and measure a recurrence-equivalence exponent $\\varphi = 0.46$. Intuitively, $\\varphi$ tells us whether looping a block $r$ times is equivalent in validation loss to $r$ unique blocks of a non-looped model (full equivalence, $\\varphi{=}1$) or to a single block run repeatedly with no capacity gain ($\\varphi{=}0$). Our $\\varphi = 0.46$ sits in between, so replacing unique blocks with shared recurrences increases validation loss at matched training compute. For example, at $r{=}4$ a 410M looped model performs on par with a 580M non-looped model, but incurs the training cost of a 1B non-looped one. We demonstrate the utility of $\\varphi$ as a diagnostic tool on two case studies: commonly used truncated backpropagation lowers $\\varphi$ to $0.38$, indicating that the loop mechanism is poorly trained under truncation, even though validation loss decreases. Conversely, hyperconnections raise $\\varphi$ to $0.65$, a genuine capacity gain. Our method separates true loop improvements from training-side gains, a distinction raw validation loss cannot make. Code is available at https://github.com/kschwethelm/looped-lm-scaling.",
+  "bibtex": "@misc{schwethelm2026much,\n  title={How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models},\n  author={Kristian Schwethelm and Daniel Rueckert and Georgios Kaissis},\n  year={2026},\n  eprint={2604.21106},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2604.21106}\n}"
+}

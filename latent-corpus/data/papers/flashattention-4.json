@@ -1,0 +1,57 @@
+{
+  "id": "flashattention-4",
+  "order": 24,
+  "arxivId": "2603.05451",
+  "title": "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling",
+  "shortTitle": "FlashAttention-4",
+  "category": "Inference and systems",
+  "tags": [
+    "Attention",
+    "GPU kernels",
+    "Inference efficiency"
+  ],
+  "summary": "Reworking attention kernels around Blackwell’s uneven hardware scaling delivered up to 1.3× speed over cuDNN 9.13 for BF16 attention on B200.",
+  "authors": [
+    "Ted Zadouri",
+    "Markus Hoehnerbach",
+    "Jay Shah",
+    "Timmy Liu",
+    "Vijay Thakkar",
+    "Tri Dao"
+  ],
+  "authorCount": 6,
+  "orgs": [
+    "Colfax (United States)",
+    "Georgia Institute of Technology",
+    "Nvidia (United States)",
+    "Princeton University"
+  ],
+  "submitted": "2026-03-05",
+  "citations": 132,
+  "xLikes": 338,
+  "pdfPages": 20,
+  "paperUrl": "https://www.alphaxiv.org/abs/2603.05451",
+  "arxivUrl": "https://arxiv.org/abs/2603.05451",
+  "images": [
+    {
+      "src": "assets/papers/flashattention-4-1.webp",
+      "caption": "Figure 1: FlashAttention-4 forward pipeline. The superscript H denotes the matrices corresponding to the ”high” Q tile, and superscript L denotes matrices corresponding to the ”low” Q tile. Each Q tile corresponds to 128 query tokens."
+    },
+    {
+      "src": "assets/papers/flashattention-4-2.webp",
+      "caption": "Figure 2: FlashAttention-4 backward computation graph (5 MMA operations + 2 elementwise operations), showing the 1-CTA MMA mode software pipeline order across the prologue, main loop, and tail."
+    },
+    {
+      "src": "assets/papers/flashattention-4-3.webp",
+      "caption": "Figure 3: In the 2-CTA backward d ​ Q dQ step, the CTA pair uses DSMEM to exchange half of the d ​ S dS tile so each CTA forms an ( M 2 × 2 ​ N ) (\\frac{M}{2}\\times 2N) operand and can run a CTA-pair UMMA with a doubled reduction."
+    },
+    {
+      "src": "assets/papers/flashattention-4-4.webp",
+      "caption": "Figure 5: Forward pass TFLOPS comparison between cuDNN and FA4 on B200 (FP16/BF16) with head dimension (192, 128) for causal attention (typically used in DeepSeek V3 architecture)"
+    }
+  ],
+  "inherits": [],
+  "abstract": "Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications. While FlashAttention-3 optimized attention for Hopper GPUs through asynchronous execution and warp specialization, it primarily targets the H100 architecture. The AI industry has rapidly transitioned to deploying Blackwell-based systems such as the B200 and GB200, which exhibit fundamentally different performance characteristics due to asymmetric hardware scaling: tensor core throughput doubles while other functional units (shared memory bandwidth, exponential units) scale more slowly or remain unchanged. We develop several techniques to address these shifting bottlenecks on Blackwell GPUs: (1) redesigned pipelines that exploit fully asynchronous MMA operations and larger tile sizes, (2) software-emulated exponential and conditional softmax rescaling that reduces non-matmul operations, and (3) leveraging tensor memory and the 2-CTA MMA mode to reduce shared memory traffic and atomic adds in the backward pass. We demonstrate that our method, FlashAttention-4, achieves up to 1.3$\\times$ speedup over cuDNN 9.13 and 2.7$\\times$ over Triton on B200 GPUs with BF16, reaching up to 1613 TFLOPs/s (71% utilization). Beyond algorithmic innovations, we implement FlashAttention-4 entirely in CuTe-DSL embedded in Python, achieving 20-30$\\times$ faster compile times compared to traditional C++ template-based approaches while maintaining full expressivity.",
+  "overview": "## Introduction\n\nFlashAttention-4 represents the latest advancement in optimizing attention computation for modern GPU architectures, specifically targeting NVIDIA's Blackwell GPUs (B200/GB200). As transformer-based models continue to scale, the attention mechanism remains a critical computational bottleneck due to its quadratic scaling with sequence length. This paper addresses a fundamental shift in hardware design where compute capabilities are scaling asymmetrically - while tensor core throughput doubles with each GPU generation, other functional units like shared memory bandwidth and exponential units scale much slower or remain unchanged.\n\nThe work emerges from a collaboration between Princeton University, Together AI, Meta, NVIDIA, and other institutions, continuing the influential FlashAttention series that has revolutionized attention computation efficiency. Unlike previous iterations that focused primarily on memory optimization, FlashAttention-4 tackles newly emerged bottlenecks created by asymmetric hardware scaling on Blackwell architecture.\n\n## Problem Formulation and Hardware Challenges\n\n### Asymmetric Hardware Scaling\n\nThe core challenge addressed by FlashAttention-4 stems from the asymmetric evolution of GPU architectures. NVIDIA's Blackwell B200 doubles the FP16/BF16 tensor core throughput compared to Hopper H100 (2.25 PFLOPS vs. 1 PFLOPS), but critical supporting units scale much slower:\n\n- **Shared memory bandwidth**: Remains relatively constant\n- **Exponential units (MUFU)**: Limited to 16 ops/cycle/SM vs. 8192 ops/cycle/SM for MMAs\n- **General-purpose ALUs**: Scale minimally compared to tensor cores\n\nThis imbalance fundamentally shifts performance bottlenecks. The authors' roofline analysis reveals that for typical attention workloads on Blackwell, shared memory traffic and exponential operations now dominate execution time, exceeding matrix multiply-accumulate (MMA) compute by 25-60%.\n\n### New Architectural Features\n\nBlackwell introduces several new features that must be leveraged for optimal performance:\n\n- **Tensor Memory (TMEM)**: 256 KB of on-chip memory per SM for intermediate tensor core results\n- **Larger MMA tiles**: 128×128 tiles (double the area of Hopper's 64×128)\n- **Fully asynchronous tensor core operations**: MMAs write directly to TMEM asynchronously\n- **2-CTA MMA mode**: Cooperative thread arrays can execute single MMAs with distributed memory\n\n## Algorithmic Innovations\n\n### Software-Emulated Exponential Function\n\nTo overcome the limited throughput of exponential units, FlashAttention-4 implements a software emulation of the exponential function using polynomial approximation on FMA units. The approach uses Cody-Waite range reduction, decomposing $2^x$ as:\n\n$$\n2^x = 2^{\\lfloor x \\rfloor} \\cdot 2^{x - \\lfloor x \\rfloor}\n$$\n\nThe fractional part is approximated using a degree-3 polynomial, allowing exponential computations to run in parallel on FMA units with significantly higher throughput. Partial emulation (10-25% of entries) balances throughput gains with register pressure constraints.\n\n### Conditional Softmax Rescaling\n\nThe FlashAttention online softmax algorithm requires rescaling operations for numerical stability. FlashAttention-4 introduces conditional rescaling that skips expensive vector multiplications when the change in running maximum is below a threshold τ:\n\n$$\n\\text{if } |m_j - m_{j-1}| < \\tau, \\text{ skip rescaling step}\n$$\n\nThis optimization reduces unnecessary non-matmul operations while maintaining numerical accuracy through final global normalization.\n\n### Enhanced Memory Management\n\nFlashAttention-4 strategically leverages Blackwell's architectural features:\n\n- **TMEM utilization**: Stores intermediate results to reduce shared memory pressure\n- **2-CTA MMA mode**: Reduces shared memory traffic by having cooperative CTAs stage only half of operand B\n- **Distributed shared memory**: Enables efficient tile exchange between CTAs\n\n## Implementation and Kernel Design\n\n### CuTe-DSL Implementation\n\nFlashAttention-4 is implemented entirely in CuTe-DSL (CUDA Tensor Expression Domain Specific Language) embedded in Python. This represents a significant methodological advancement, providing:\n\n- **Full expressivity**: Same low-level control as CUTLASS C++\n- **Fast compilation**: 20-30x faster compile times compared to C++ template approaches\n- **Enhanced accessibility**: Lower barrier to entry for GPU kernel development\n\n### Pipeline Optimization\n\nThe kernel design introduces new software pipelines optimized for Blackwell's capabilities:\n\n- **Forward pass**: Two warpgroups handle softmax computation with a separate correction warpgroup for output rescaling\n- **Backward pass**: Utilizes 2-CTA mode with distributed shared memory for efficient tile operations\n- **TMEM partitioning**: Strategic allocation enables computation of multiple tiles simultaneously\n\n### Advanced Scheduling Strategies\n\nFlashAttention-4 implements sophisticated scheduling to address load imbalance:\n\n- **Longest-Processing-Time-First (LPT)**: Optimizes causal masking scenarios with specific traversal orders\n- **Variable sequence length handling**: Preprocessing kernel sorts batches by execution time\n- **Deterministic execution**: Serialized global reductions using semaphore locks for reproducible training\n\n## Performance Results\n\n### Throughput and Efficiency\n\nFlashAttention-4 demonstrates significant performance improvements on B200 GPUs:\n\n- **Peak performance**: Up to 1613 TFLOPs/s with BF16 precision\n- **Hardware utilization**: Approximately 71% of theoretical maximum\n- **Forward pass speedups**: Up to 1.3x over cuDNN 9.13 and 2.7x over Triton implementation\n- **Backward pass**: Consistent speedups across long sequence lengths\n\n### Deterministic Performance\n\nThe deterministic backward pass achieves up to 75% of non-deterministic performance speed, demonstrating that reproducibility can be achieved with minimal overhead through careful scheduling.\n\n### Compilation Efficiency\n\nThe CuTe-DSL implementation dramatically reduces development iteration time:\n- Forward pass compilation: 2.5s (FlashAttention-4) vs. 55s (FlashAttention-3)\n- Overall improvement: 20-30x faster compile times\n\n## Significance and Impact\n\nFlashAttention-4 addresses critical challenges in modern AI infrastructure by establishing new performance benchmarks for attention computation on datacenter GPUs. The work demonstrates how algorithmic innovations must co-evolve with hardware architecture changes, particularly as compute scaling becomes increasingly asymmetric.\n\nThe adoption of CuTe-DSL represents a paradigm shift toward more accessible high-performance kernel development, potentially accelerating innovation across the GPU computing community. The deterministic execution mode addresses crucial reproducibility requirements in AI research and deployment.\n\nBy successfully mitigating emergent bottlenecks in shared memory traffic and exponential operations, FlashAttention-4 enables more effective utilization of modern GPU tensor cores, directly impacting the efficiency and cost-effectiveness of large-scale AI model training and inference. The open-source commitment ensures broad community benefit and continued advancement in attention mechanism optimization.",
+  "bibtex": "@misc{zadouri2026flashattention,\n  title={FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling},\n  author={Ted Zadouri and Markus Hoehnerbach and Jay Shah and Timmy Liu and Vijay Thakkar and Tri Dao},\n  year={2026},\n  eprint={2603.05451},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2603.05451}\n}"
+}

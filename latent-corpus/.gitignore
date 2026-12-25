@@ -1,0 +1,9 @@
+.cache/
+node_modules/
+.DS_Store
+
+# dist/ is a committed deliverable. A parent-level rule ignores "dist/", so re-include it here.
+!dist/
+!dist/**
+!assets/
+!assets/**

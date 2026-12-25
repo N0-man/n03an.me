@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d111a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>{{TITLE}}</title>
+  <style>
+{{CSS}}
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top bar -->
+    <header class="topbar" id="topbar">
+      <div class="brand-group">
+        <button class="icon-btn" id="btn-toggle-sidebar" title="Filters" aria-label="Toggle filters">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="brand">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="6" cy="6" r="2.6" fill="#38bdf8"/>
+            <circle cx="18" cy="7" r="2.3" fill="#22d3ee"/>
+            <circle cx="12" cy="18" r="2.8" fill="#a78bfa"/>
+            <line x1="8.2" y1="6.4" x2="15.8" y2="6.9" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.7"/>
+            <line x1="7.2" y1="8.2" x2="10.8" y2="15.6" stroke="#6366f1" stroke-width="1.5" stroke-opacity="0.7"/>
+            <line x1="16.9" y1="9.1" x2="13.2" y2="15.6" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.7"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name" id="brand-name">Latent Corpus</span>
+            <span class="brand-sub" id="brand-sub"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- View mode -->
+      <div class="segmented" role="group" aria-label="Graph View Mode">
+        <button class="seg-btn active" data-view="neural3d" title="3D Neural" aria-label="3D Neural">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><path d="M12 3a14 14 0 0 1 0 18"/>
+          </svg>
+          <span class="seg-label">3D Neural</span>
+        </button>
+        <button class="seg-btn" data-view="cluster2d" title="2D Cluster" aria-label="2D Cluster">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="7" cy="7" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/>
+            <path d="M9.8 7.5l4.2.3M8.5 9.5l2.5 5M15.4 10.4l-2.3 4.2"/>
+          </svg>
+          <span class="seg-label">2D Cluster</span>
+        </button>
+        <button class="seg-btn" data-view="tree2d" title="Lineage Tree" aria-label="Lineage Tree">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/>
+            <path d="M12 7v5M6 17v-5h12v5"/>
+          </svg>
+          <span class="seg-label">Lineage Tree</span>
+        </button>
+        <button class="seg-btn" data-view="orbital" title="Orbital Well" aria-label="Orbital Well">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 3"/>
+          </svg>
+          <span class="seg-label">Orbital Well</span>
+        </button>
+      </div>
+
+      <!-- Search + stats + inspector toggle -->
+      <div class="topbar-right">
+        <div class="search-wrap" id="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" id="search-input" class="search-input" placeholder="Search papers, orgs, tags..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <span class="search-kbd">/</span>
+        </div>
+        <button class="icon-btn search-toggle" id="btn-search" title="Search" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+        <button class="flow-toggle on" id="btn-flow" role="switch" aria-checked="true" title="Always show labels (L). Off: only the selected paper's lineage is labelled. Links stay visible and flowing either way." aria-label="Always show labels">
+          <svg class="flow-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h7"/><path d="M4 12h5"/><path d="M4 17h8"/><circle cx="17" cy="9" r="2.2"/><circle cx="19" cy="17" r="2.2"/><path d="M17 11.2c0 2.2 1.2 3.4 2 3.6"/>
+          </svg>
+          <span class="flow-label">Labels</span>
+          <span class="flow-switch" aria-hidden="true"><span></span></span>
+        </button>
+        <div class="stats-badge" id="stats-badge">{{PAPER_COUNT}} papers · 0 links</div>
+        <button class="icon-btn inspector-toggle" id="btn-toggle-inspector" title="Paper details" aria-label="Toggle paper details">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="14" y1="4" x2="14" y2="20"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <div class="workspace" id="workspace">
+      <!-- Left sidebar (drawer on tablet/phone) -->
+      <aside class="sidebar" id="sidebar" aria-label="Filters">
+        <div class="drawer-head">
+          <span class="drawer-title">Filters</span>
+          <button class="icon-btn" id="btn-close-sidebar" aria-label="Close filters">✕</button>
+        </div>
+
+        <div class="sb-section">
+          <div class="sidebar-section-header">
+            <span class="sidebar-title">Categories</span>
+            <button class="text-btn" id="btn-reset-cats">All / Reset</button>
+          </div>
+          <div class="cat-list" id="cat-list"></div>
+        </div>
+
+        <div class="sb-section">
+          <div class="sidebar-section-header">
+            <span class="sidebar-title">Submitted</span>
+          </div>
+          <div class="year-box">
+            <div class="year-row">
+              <span>Range</span>
+              <span id="date-label"></span>
+            </div>
+            <div class="year-sliders">
+              <div class="year-slider-line">
+                <span>From</span>
+                <input type="range" id="month-min" min="0" max="0" value="0" step="1" />
+              </div>
+              <div class="year-slider-line">
+                <span>To</span>
+                <input type="range" id="month-max" min="0" max="0" value="0" step="1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="sidebar-section-header">
+            <span class="sidebar-title">Organizations</span>
+            <button class="text-btn" id="btn-clear-org" style="display:none;">Clear</button>
+          </div>
+          <div class="org-chips" id="org-chips"></div>
+          <button class="text-btn org-more" id="btn-org-more" style="display:none;"></button>
+        </div>
+      </aside>
+
+      <!-- Center canvas -->
+      <main class="canvas-stage" id="canvas-stage">
+        <canvas id="main-canvas"></canvas>
+
+        <!-- 3D controls -->
+        <div class="hyperplane-pill" id="hyperplane-pill">
+          <div class="proj-group" role="group" aria-label="3D Projection Mode">
+            <button class="proj-btn active" data-proj="sphere"><span class="long">Semantic Sphere</span><span class="short">Sphere</span></button>
+            <button class="proj-btn" data-proj="helix"><span class="long">Chrono-Helix</span><span class="short">Helix</span></button>
+            <button class="proj-btn" data-proj="topography"><span class="long">Impact Topography</span><span class="short">Impact</span></button>
+          </div>
+          <button class="ctrl-chip" id="btn-dims" aria-expanded="false" aria-controls="dims-panel" title="W axis + neuron drift sliders"><span class="long">⇅ W · Drift</span><span class="short">⇅ W·Drift</span></button>
+          <button class="ctrl-chip active" id="btn-auto-orbit">⟳ <span class="long">Auto-Orbit</span><span class="short">Orbit</span></button>
+        </div>
+
+        <!-- 3D sliders: W axis + neuron drift. A small popover anchored under the "W · Drift" chip. -->
+        <div class="dims-panel hidden" id="dims-panel" role="group" aria-label="3D sliders">
+          <div class="dim-cols">
+            <div class="dim-col" title="4D hyperplane rotation (W axis). Double-click to reset.">
+              <span class="dim-val" id="w-val">0.00</span>
+              <div class="dim-track"><input type="range" id="w-slider" min="-100" max="100" value="0" data-default="0" data-bipolar="1" aria-label="W axis" /></div>
+              <span class="dim-name">W</span>
+              <span class="dim-sub">4D rotation</span>
+            </div>
+            <div class="dim-col" title="How far the neurons bob up and down in space (100% = full movement). Double-click to reset.">
+              <span class="dim-val" id="drift-val">50%</span>
+              <div class="dim-track"><input type="range" id="drift-slider" min="0" max="100" value="50" data-default="50" aria-label="Neuron drift" /></div>
+              <span class="dim-name">Drift</span>
+              <span class="dim-sub">neuron motion</span>
+            </div>
+          </div>
+          <button class="dim-reset" id="dims-reset" type="button">Reset</button>
+        </div>
+
+        <!-- Orbital Well controls -->
+        <div class="hyperplane-pill hidden" id="pill-orbital">
+          <div class="w-control" style="border-left:none;padding-left:2px;">
+            <span>Speed</span>
+            <input type="range" id="orbital-speed" min="0" max="250" value="100" aria-label="Orbit speed" />
+            <span id="orbital-speed-val" class="w-val">1.0x</span>
+          </div>
+          <button class="ctrl-chip active" id="btn-orbital-pause">⏸ Pause</button>
+          <button class="ctrl-chip active" id="btn-orbital-peers"><span class="long">Show Peers</span><span class="short">Peers</span></button>
+          <span class="pill-hint">Tap a planet to warp it to the Sun · drag to spin</span>
+        </div>
+
+        <div class="canvas-tooltip" id="canvas-tooltip"></div>
+
+        <div class="bottom-hud" id="bottom-hud">
+          <button class="hud-btn amber" id="hud-parent" title="Step up to Parent (ArrowUp)">↑ <span class="hud-label">Parent</span></button>
+          <button class="hud-btn cyan" id="hud-child" title="Step down to Child (ArrowDown)">↓ <span class="hud-label">Child</span></button>
+          <div class="hud-sep"></div>
+          <button class="hud-btn" id="hud-zoom-in" title="Zoom In" aria-label="Zoom in">+</button>
+          <button class="hud-btn" id="hud-zoom-out" title="Zoom Out" aria-label="Zoom out">−</button>
+          <button class="hud-btn" id="hud-reset" title="Reset Camera"><span class="hud-label">Reset Camera</span><span class="hud-short">Reset</span></button>
+        </div>
+
+        <!-- Site link: round avatar with a softly breathing glow -->
+        <a class="site-logo" id="site-logo" href="https://n03an.me/" target="_blank" rel="noopener" title="n03an.me" aria-label="Visit n03an.me">
+          <span class="logo-glow" aria-hidden="true"></span>
+          <span class="logo-disc" aria-hidden="true"></span>
+          <img src="assets/site/avatar.png" alt="" width="360" height="360" decoding="async" />
+        </a>
+      </main>
+
+      <!-- Paper inspector (drawer on tablet, bottom sheet on phone) -->
+      <aside class="inspector" id="inspector" aria-label="Paper details">
+        <div class="insp-chrome">
+          <button class="sheet-handle" id="sheet-handle" aria-label="Expand or collapse details"><span></span></button>
+          <button class="icon-btn insp-close" id="btn-close-inspector" aria-label="Close details">✕</button>
+        </div>
+        <div class="insp-body" id="inspector-body"></div>
+      </aside>
+
+      <div class="scrim" id="scrim"></div>
+    </div>
+  </div>
+
+  <!-- Figure expand modal -->
+  <div class="modal-backdrop" id="figure-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title" id="modal-title">Figure</span>
+        <button class="modal-close" id="modal-close">Close</button>
+      </div>
+      <div id="modal-figure-container"></div>
+    </div>
+  </div>
+  <script>
+{{JS}}
+  </script>
+</body>
+</html>

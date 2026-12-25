@@ -1,0 +1,44 @@
+{
+  "id": "latent-diffusion-lm",
+  "order": 77,
+  "arxivId": "2605.06548",
+  "title": "Continuous Latent Diffusion Language Model",
+  "shortTitle": "Latent Diffusion LM",
+  "category": "Diffusion and flow models",
+  "tags": [
+    "Diffusion",
+    "Language generation",
+    "Representation learning"
+  ],
+  "summary": "Cola DLM separates a continuous prior over global meaning from local token decoding, giving the paper a way to test non-autoregressive generation against matched baselines.",
+  "authors": [
+    "Hongcan Guo",
+    "Qinyu Zhao",
+    "Yian Zhao",
+    "Shen Nie",
+    "Rui Zhu",
+    "Qiushan Guo",
+    "Feng Wang",
+    "Tao Yang"
+  ],
+  "authorCount": 11,
+  "orgs": [
+    "Australian National University",
+    "Peking University",
+    "Renmin University of China",
+    "University of Hong Kong"
+  ],
+  "submitted": "2026-05-07",
+  "citations": 30,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Spotlight",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/loc/sydney/events/spotlights-2026#event-154716"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2605.06548",
+  "arxivUrl": "https://arxiv.org/abs/2605.06548",
+  "inherits": [],
+  "abstract": "Large language models have achieved remarkable success under the autoregressive paradigm, yet high-quality text generation need not be tied to a fixed left-to-right order. Existing alternatives still struggle to jointly achieve generation efficiency, scalable representation learning, and effective global semantic modeling. We propose Cola DLM, a hierarchical latent diffusion language model that frames text generation through hierarchical information decomposition. Cola DLM first learns a stable text-to-latent mapping with a Text VAE, then models a global semantic prior in continuous latent space with a block-causal DiT, and finally generates text through conditional decoding. From a unified Markov-path perspective, its diffusion process performs latent prior transport rather than token-level observation recovery, thereby separating global semantic organization from local textual realization. This design yields a more flexible non-autoregressive inductive bias, supports semantic compression and prior fitting in continuous space, and naturally extends to other continuous modalities. Through experiments spanning 4 research questions, 8 benchmarks, strictly matched ~2B-parameter autoregressive and LLaDA baselines, and scaling curves up to about 2000 EFLOPs, we identify an effective overall configuration of Cola DLM and verify its strong scaling behavior for text generation. Taken together, the results establish hierarchical continuous latent prior modeling as a principled alternative to strictly token-level language modeling, where generation quality and scaling behavior may better reflect model capability than likelihood, while also suggesting a concrete path toward unified modeling across discrete text and continuous modalities.",
+  "bibtex": "@misc{guo2026continuous,\n  title={Continuous Latent Diffusion Language Model},\n  author={Hongcan Guo and Qinyu Zhao and Yian Zhao and Shen Nie and Rui Zhu and Qiushan Guo and Feng Wang and Tao Yang and Hengshuang Zhao and Guoqiang Wei and Yan Zeng},\n  year={2026},\n  eprint={2605.06548},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2605.06548}\n}"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "h-jepa",
+  "order": 94,
+  "arxivId": "2610.06805",
+  "title": "H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning",
+  "shortTitle": "H-JEPA",
+  "category": "World models",
+  "tags": [
+    "World models",
+    "JEPA",
+    "Robotics"
+  ],
+  "summary": "Learning a separate latent space for each planning timescale lets the robot pursue abstract goals first and refine them into actions at lower levels.",
+  "authors": [
+    "Wancong Zhang",
+    "Basile Terver",
+    "Michael Rabbat",
+    "Yann LeCun",
+    "Randall Balestriero"
+  ],
+  "authorCount": 5,
+  "orgs": [
+    "Brown University",
+    "Institut national de recherche en sciences et technologies du numérique",
+    "New York University"
+  ],
+  "submitted": "2026-10-05",
+  "citations": 21,
+  "pdfPages": 41,
+  "paperUrl": "https://www.alphaxiv.org/abs/2610.06805",
+  "arxivUrl": "https://arxiv.org/abs/2610.06805",
+  "images": [
+    {
+      "src": "assets/papers/h-jepa-1.webp",
+      "caption": "Figure 1: Hierarchical abstractions support planning at multiple timescales. Left: visualization of hierarchical planning in Visual AntMaze. Level 3 plans toward the final goal in the most abstract latent space. Its first predicted state becomes a subgoal for the level-2 planner; this decomposition recurses to the level-1 planner, which outputs raw actions. …"
+    },
+    {
+      "src": "assets/papers/h-jepa-2.webp",
+      "caption": "Figure 4: Selective abstraction across hierarchy levels. Left : MLP-probe NMSE (mean ± \\pm SE over three training seeds) at successive levels of four-level H-JEPAs on Visual AntMaze and FourRoomDistractors. Body state or distractor position becomes less recoverable at higher levels while agent position remains recoverable. …"
+    },
+    {
+      "src": "assets/papers/h-jepa-3.svg",
+      "caption": "Figure 5: Larger temporal-frequency gaps correlate with stronger selective abstraction. The x-axis measures temporal separation in each training dataset: the ratio of the characteristic frequencies (spectral centroids) of the fastest- and slowest-varying state components, shown on a log scale. …"
+    },
+    {
+      "src": "assets/papers/h-jepa-4.svg",
+      "caption": "Figure 6: Gradient-based planning across compute budgets and hierarchy depths , comparing LeWM [ 53 ] , H-JEPA, and the hierarchical world model baseline HWM [ 92 ] . Error bars in both panels show one SE over three seeds. Top: success versus planner FLOPs per episode, sweeping action-sample counts with other planner settings fixed. FLOPs include forward and backward passes. …"
+    }
+  ],
+  "inherits": [
+    "leworldmodel"
+  ],
+  "abstract": "Long-horizon planning with latent world models requires reasoning across timescales and levels of abstraction. Existing task-agnostic JEPA world models predict and plan in a single latent space, often at a single timescale. We introduce H-JEPA, an end-to-end recipe for training a hierarchy of action-conditioned JEPAs in which each level predicts farther ahead in its own learned latent space. Planning proceeds top-down: the top level optimizes progress toward the goal, and each level's predictions become subgoals for the planner below it. When factors in the data evolve at separated timescales, higher levels discard fast, unpredictable detail and retain slower task-relevant state. Across four simulated navigation and manipulation environments, hierarchical planning improves over a flat JEPA; on Visual AntMaze, a three-level hierarchy raises success from 18% to 73% using less planner compute. Ablations attribute these gains to both temporal decomposition and higher-level goal representations. With inverse-dynamics supervision, the approach extends to diverse real-robot videos from DROID, where hierarchy improves offline planning fidelity at lower planner compute.",
+  "bibtex": "@misc{zhang2026jepa,\n  title={H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning},\n  author={Wancong Zhang and Basile Terver and Michael Rabbat and Yann LeCun and Randall Balestriero},\n  year={2026},\n  eprint={2610.06805},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.06805}\n}"
+}

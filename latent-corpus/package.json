@@ -1,0 +1,17 @@
+{
+  "name": "latent-corpus",
+  "private": true,
+  "type": "module",
+  "description": "Config-driven AI research knowledge graph; builds a single static HTML page from data/ and src/.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "validate": "node build.mjs --validate",
+    "check": "node build.mjs --check",
+    "test": "node tests/behavior.mjs",
+    "verify": "node build.mjs && node build.mjs --check && ONLY=desktop node tests/behavior.mjs",
+    "verify:full": "node build.mjs && node build.mjs --check && node tests/behavior.mjs"
+  }
+}

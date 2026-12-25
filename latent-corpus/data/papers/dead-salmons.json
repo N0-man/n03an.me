@@ -1,0 +1,49 @@
+{
+  "id": "dead-salmons",
+  "order": 41,
+  "arxivId": "2512.18792",
+  "title": "The Dead Salmons of AI Interpretability",
+  "shortTitle": "Dead Salmons",
+  "category": "Interpretability and safety",
+  "tags": [
+    "Mechanistic interpretability",
+    "Evaluation",
+    "Causal inference"
+  ],
+  "summary": "Plausible explanations can appear even in randomly initialized networks, motivating explicit null hypotheses and uncertainty estimates for interpretability claims.",
+  "authors": [
+    "Maxime Méloux",
+    "Giada Dirupo",
+    "François Portet",
+    "Maxime Peyrard"
+  ],
+  "authorCount": 4,
+  "orgs": [
+    "Centre National de la Recherche Scientifique",
+    "Icahn School of Medicine at Mount Sinai",
+    "Institut polytechnique de Grenoble",
+    "Laboratoire d'Informatique de Grenoble",
+    "Université Grenoble Alpes"
+  ],
+  "submitted": "2025-12-21",
+  "citations": 26,
+  "xLikes": 4942,
+  "pdfPages": 28,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Position-paper oral",
+    "site": "Paris",
+    "url": "https://neurips.cc/virtual/2026/oral/176361"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2512.18792",
+  "arxivUrl": "https://arxiv.org/abs/2512.18792",
+  "images": [
+    {
+      "src": "assets/papers/dead-salmons-1.webp",
+      "caption": "Figure 1: Exhibit of minimal dead salmon artifacts . We extract token representations from a randomly initialized BERT for 300 IMDb sentences and average over sequence length. (A) Each cell is a (layer, principal component) pair of the mean-pooled activations; coloured cells are those whose Pearson correlation with the binary sentiment label has a two-sided p < 0.05 p<0.05 . …"
+    }
+  ],
+  "inherits": [],
+  "abstract": "In a striking neuroscience study, the authors placed a dead salmon in an MRI scanner and showed it images of humans in social situations. Astonishingly, standard analyses of the time reported brain regions predictive of social emotions. The explanation, of course, was not supernatural cognition but a cautionary tale about misapplied statistical inference. In AI interpretability, reports of similar \"dead salmon\" artifacts abound: feature attribution, probing, sparse auto-encoding, and even causal analyses can produce plausible-looking explanations for randomly initialized neural networks. Upon inspection of this phenomenon our position is to argue for a pragmatic statistical-causal reframing: explanations of computational systems should be treated as parameters of a (statistical) model, inferred from computational traces. This perspective goes beyond simply measuring statistical variability of explanations due to finite sampling of input data; interpretability methods become statistical estimators, and findings should be tested against explicit and meaningful alternative computational hypotheses, with uncertainty quantified with respect to the postulated statistical model. It also highlights important theoretical issues, such as the identifiability of common interpretability queries, which we argue is critical to understand the field's susceptibility to false discoveries, poor generalizability, and high variance.",
+  "bibtex": "@misc{mloux2025dead,\n  title={The Dead Salmons of AI Interpretability},\n  author={Maxime Méloux and Giada Dirupo and François Portet and Maxime Peyrard},\n  year={2025},\n  eprint={2512.18792},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2512.18792}\n}"
+}

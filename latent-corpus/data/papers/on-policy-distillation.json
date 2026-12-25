@@ -1,0 +1,62 @@
+{
+  "id": "on-policy-distillation",
+  "order": 14,
+  "arxivId": "2604.13016",
+  "title": "Rethinking On-Policy Distillation of Large Language Models: Phenomenology, Mechanism, and Recipe",
+  "shortTitle": "On-Policy Distillation",
+  "category": "Reasoning and post-training",
+  "tags": [
+    "Self-distillation",
+    "Training dynamics",
+    "Reasoning"
+  ],
+  "summary": "On-policy distillation works best when teacher and student trajectories are compatible and the teacher contributes abilities the student has yet to learn.",
+  "authors": [
+    "Yaxuan Li",
+    "Yuxin Zuo",
+    "Bingxiang He",
+    "Jinqian Zhang",
+    "Chaojun Xiao",
+    "Cheng Qian",
+    "Tianyu Yu",
+    "Huan-ang Gao"
+  ],
+  "authorCount": 11,
+  "orgs": [
+    "Renmin University of China",
+    "Tsinghua University",
+    "University of Illinois Urbana-Champaign"
+  ],
+  "submitted": "2026-04-14",
+  "citations": 381,
+  "pdfPages": 30,
+  "repoUrl": "https://github.com/thunlp/OPD",
+  "paperUrl": "https://www.alphaxiv.org/abs/2604.13016",
+  "arxivUrl": "https://arxiv.org/abs/2604.13016",
+  "images": [
+    {
+      "src": "assets/papers/on-policy-distillation-1.svg",
+      "caption": "Figure 2 : OPD from two teachers with different thinking patterns into the same student (Qwen3-1.7B-Base). The GRPO teacher achieves stronger performance (left) and higher initial overlap ratio (right), suggesting that thinking pattern compatibility governs OPD effectiveness."
+    },
+    {
+      "src": "assets/papers/on-policy-distillation-2.svg",
+      "caption": "Figure 5 : Reverse distillation with JustRL-1.5B as the student and two same-family teachers (R1-Distill-1.5B and R1-Distill-7B). Both runs cause the student to regress to approximately the same level despite R1-Distill-7B scoring higher than JustRL-1.5B, indicating that OPD training dynamics are governed by thinking pattern rather than benchmark performance."
+    },
+    {
+      "src": "assets/papers/on-policy-distillation-3.svg",
+      "caption": "Figure 6 : Successful vs. failing OPD with the same student (R1-Distill-1.5B) and two teachers. Top: avg@16 accuracy on three benchmarks. Dashed lines indicate teacher performance. Bottom: three dynamics over training. Successful distillation (JustRL-1.5B) shows rising overlap and narrowing entropy gap, and these trends are absent in the failing run (R1-Distill-7B)."
+    },
+    {
+      "src": "assets/papers/on-policy-distillation-4.svg",
+      "caption": "Figure 7 : Ablation on the optimization support in Top- k k OPD. Overlap Top- k k matches Student Top- k k , while Non-Overlap Top- k k is substantially weaker."
+    }
+  ],
+  "inherits": [
+    "rl-self-distillation",
+    "self-distilled-reasoner",
+    "self-distill-continual",
+    "glm-5"
+  ],
+  "abstract": "On-policy distillation (OPD) has become a core technique in the post-training of large language models, yet its training dynamics remain poorly understood. This paper provides a systematic investigation of OPD dynamics and mechanisms. We first identify that two conditions govern whether OPD succeeds or fails: (i) the student and teacher should share compatible thinking patterns; and (ii) even with consistent thinking patterns and higher scores, the teacher must offer genuinely new capabilities beyond what the student has seen during training. We validate these findings through weak-to-strong reverse distillation, showing that same-family 1.5B and 7B teachers are distributionally indistinguishable from the student's perspective. Probing into the token-level mechanism, we show that successful OPD is characterized by progressive alignment on high-probability tokens at student-visited states, a small shared token set that concentrates most of the probability mass (97%-99%). We further propose two practical strategies to recover failing OPD: off-policy cold start and teacher-aligned prompt selection. Finally, we show that OPD's apparent free lunch of dense token-level reward comes at a cost, raising the question of whether OPD can scale to long-horizon distillation.",
+  "bibtex": "@misc{li2026rethinking,\n  title={Rethinking On-Policy Distillation of Large Language Models: Phenomenology, Mechanism, and Recipe},\n  author={Yaxuan Li and Yuxin Zuo and Bingxiang He and Jinqian Zhang and Chaojun Xiao and Cheng Qian and Tianyu Yu and Huan-ang Gao and Wenkai Yang and Zhiyuan Liu and Ning Ding},\n  year={2026},\n  eprint={2604.13016},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2604.13016}\n}"
+}

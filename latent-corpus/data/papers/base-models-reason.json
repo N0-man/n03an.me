@@ -1,0 +1,53 @@
+{
+  "id": "base-models-reason",
+  "order": 20,
+  "arxivId": "2610.06851",
+  "title": "Base Models Can Reason By Taking a Cue From Training Data",
+  "shortTitle": "Base Models Reason",
+  "category": "Reasoning and post-training",
+  "tags": [
+    "Training dynamics",
+    "Reasoning",
+    "Pretraining"
+  ],
+  "summary": "The first few response tokens can elicit reasoning behaviors tied to pretraining data, and targeted corpus edits can add or remove those associations.",
+  "authors": [
+    "Sophie L. Wang",
+    "Amil Dravid",
+    "Rulin Shao",
+    "Kevin Farhat",
+    "Sewon Min",
+    "Alexei A. Efros"
+  ],
+  "authorCount": 6,
+  "orgs": [
+    "Allen Institute for Artificial Intelligence",
+    "University of California, Berkeley",
+    "University of Washington"
+  ],
+  "submitted": "2026-10-05",
+  "citations": 2,
+  "pdfPages": 56,
+  "repoUrl": "https://github.com/sophicle/cues",
+  "paperUrl": "https://www.alphaxiv.org/abs/2610.06851",
+  "arxivUrl": "https://arxiv.org/abs/2610.06851",
+  "images": [
+    {
+      "src": "assets/papers/base-models-reason-1.webp"
+    },
+    {
+      "src": "assets/papers/base-models-reason-2.svg"
+    },
+    {
+      "src": "assets/papers/base-models-reason-3.svg",
+      "caption": "Figure 2 : Fixing only the first two tokens can bring a base model to RL-level accuracy. We compare each base model with no cue, with its selected cue prefilled, and with its RL-trained counterpart. The cues are Ay .\\n\\n Ay Okay for Olmo-3-7B and Ay ␣Alright Ay , for Qwen3-14B. MATH-500, GSM8K, AMC 23, and AIME 2024 evaluate mathematical reasoning; HumanEval evaluates code generation. …"
+    },
+    {
+      "src": "assets/papers/base-models-reason-4.webp",
+      "caption": "Figure 5 : Data edits create and redirect reasoning cues. We substitute words in Olmo-3-7B’s mid-training data to test whether training associations determine which tokens elicit reasoning. ( Left ) The rename mix replaces “Okay” with “Chicken”, and the redirect mix also replaces “Question:” with “Okay,”. ( Middle ) MATH-500 pass@1 with no cue, Ay .\\n\\n Ay Okay , or Ay .\\n\\n Ay Chicken prefilled. …"
+    }
+  ],
+  "inherits": [],
+  "abstract": "In this paper, we study how training data creates associations between the tokens at the start of a base model's response and the reasoning behavior that follows. First, we demonstrate that fixing particular starting token cues makes a base model's performance competitive with that of its reinforcement learning (RL)-trained counterparts on math and coding. For instance, the cue \".\\n\\nOkay\" raises Olmo-3-7B's MATH-500 pass@1 accuracy from 42% to 78%, while \"Alright,\" raises Qwen3-14B's from 72% to 87%. Second, RL makes these cues more likely, while fixing them recovers much of its performance gain over the base model. Third, we trace the reasoning effects of token cues to the training data. We perform causal data interventions to turn an arbitrary word, such as \"chicken\", into an effective reasoning cue, or remove an existing cue's effect. A similar edit makes the prompt instruction \"Think duck duck goose\" as effective as \"Think step by step\" at eliciting reasoning. We also find that the hidden state representations induced by different cues correlate with different document types from the training set. Finally, we extend our study of token cues with a case study in language model safety, finding that different cues elicit distinct refusal and compliance behaviors that correspond to different types of training data.",
+  "bibtex": "@misc{wang2026base,\n  title={Base Models Can Reason By Taking a Cue From Training Data},\n  author={Sophie L. Wang and Amil Dravid and Rulin Shao and Kevin Farhat and Sewon Min and Alexei A. Efros},\n  year={2026},\n  eprint={2610.06851},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2610.06851}\n}"
+}

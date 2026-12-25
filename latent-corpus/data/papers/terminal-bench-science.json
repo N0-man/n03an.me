@@ -1,0 +1,27 @@
+{
+  "id": "terminal-bench-science",
+  "order": 61,
+  "arxivId": "terminal-bench-science-0.1",
+  "title": "Terminal-Bench-Science 0.1",
+  "shortTitle": "Terminal-Bench-Science",
+  "category": "Evaluation",
+  "tags": [
+    "Evaluation",
+    "AI for science",
+    "Long-horizon agents"
+  ],
+  "summary": "The first Terminal-Bench-Science release uses 70 expert-curated research workflows to test whether agents can produce verifiable scientific artifacts.",
+  "authors": [
+    "Terminal-Bench-Science Team"
+  ],
+  "authorCount": 1,
+  "orgs": [],
+  "submitted": "2026-08-26",
+  "citations": 0,
+  "xLikes": 766,
+  "repoUrl": "https://github.com/harbor-framework/terminal-bench-science",
+  "paperUrl": "https://www.alphaxiv.org/abs/2608.announcement",
+  "inherits": [],
+  "abstract": "A continuous benchmark of 70 expert-curated scientific research workflows, on which the strongest agent evaluated resolves 30% of tasks.",
+  "bibtex": "@misc{team2026terminal,\n  title={Terminal-Bench-Science 0.1},\n  author={Terminal-Bench-Science Team},\n  year={2026},\n  url={https://www.alphaxiv.org/abs/terminal-bench-science-0.1}\n}"
+}

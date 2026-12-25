@@ -1,0 +1,65 @@
+{
+  "id": "fixed-point-reasoners",
+  "order": 36,
+  "arxivId": "2606.18206",
+  "title": "Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers",
+  "shortTitle": "Fixed-Point Reasoners",
+  "category": "Architectures",
+  "tags": [
+    "Recursion",
+    "Reasoning",
+    "Test-time compute"
+  ],
+  "summary": "Residual scaling stabilizes deeper loops, and fixed-point convergence lets a Transformer spend more iterations on harder reasoning puzzles.",
+  "authors": [
+    "Sajad Movahedi",
+    "Vera Milovanović",
+    "Shlomo Libo Feigin",
+    "Alexander Theus",
+    "Thomas Hofmann",
+    "Valentina Boeva",
+    "T. Konstantin Rusch",
+    "Antonio Orvieto"
+  ],
+  "authorCount": 8,
+  "orgs": [
+    "ELLIS Institute Tübingen",
+    "ETH Zurich",
+    "Max Planck Institute for Intelligent Systems",
+    "Tübingen AI Center"
+  ],
+  "submitted": "2026-06-16",
+  "citations": 48,
+  "pdfPages": 37,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/148540"
+  },
+  "repoUrl": "https://github.com/nilskiKonjIzDunava/fprm",
+  "projectUrl": "https://github.com/nilskiKonjIzDunava/fprm",
+  "paperUrl": "https://www.alphaxiv.org/abs/2606.18206",
+  "arxivUrl": "https://arxiv.org/abs/2606.18206",
+  "images": [
+    {
+      "src": "assets/papers/fixed-point-reasoners-1.svg",
+      "caption": "Figure 1 : Signal propagation and adaptivity, FPRM vs. TRM: Sudoku-Extreme performance as a function of compute across difficulty levels. Despite being non-hierarchical, FPRM scales better, and identifies accuracy plateaus more effectively by using fixed-point halting."
+    },
+    {
+      "src": "assets/papers/fixed-point-reasoners-2.svg",
+      "caption": "(a) Trainability vs. context length"
+    },
+    {
+      "src": "assets/papers/fixed-point-reasoners-3.svg",
+      "caption": "(b) Activation norm at init."
+    },
+    {
+      "src": "assets/papers/fixed-point-reasoners-4.svg",
+      "caption": "(a) Accuracy, A 5 A_{5}"
+    }
+  ],
+  "inherits": [],
+  "abstract": "Looped architectures provide an inductive bias toward learning step-by-step procedures for tasks that require compositional reasoning. Increasing the effective layers of looped architectures can improve their reasoning capabilities. Similar to deep architectures, looped architectures are prone to a signal propagation problem induced by depth as the halting decision is postponed. In this paper, we address the signal propagation issue by using pre-norm layers and residual scaling. By improving signal propagation, we achieve competitive performance without hierarchical looping, resulting in a simpler architecture than previous state-of-the-art models evaluated on puzzle reasoning tasks. Building on these modifications, we propose FPRM: a Transformer-based Fixed-Point Reasoning Model that uses fixed-point convergence as an end-to-end halting mechanism in a looped architecture. We show that fixed-point halting allows FPRM to adapt its compute to the difficulty of the task. FPRM proves effective on common reasoning benchmarks, namely sudoku, maze, state-tracking and ARC-AGI.",
+  "bibtex": "@misc{movahedi2026fixed,\n  title={Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers},\n  author={Sajad Movahedi and Vera Milovanović and Shlomo Libo Feigin and Alexander Theus and Thomas Hofmann and Valentina Boeva and T. Konstantin Rusch and Antonio Orvieto},\n  year={2026},\n  eprint={2606.18206},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2606.18206}\n}"
+}

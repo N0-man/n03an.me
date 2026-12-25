@@ -1,0 +1,56 @@
+{
+  "id": "generative-drifting",
+  "order": 73,
+  "arxivId": "2602.04770",
+  "title": "Generative Modeling via Drifting",
+  "shortTitle": "Generative Drifting",
+  "category": "Diffusion and flow models",
+  "tags": [
+    "Diffusion",
+    "Image generation",
+    "One-step generation"
+  ],
+  "summary": "Matching generated and real distributions during training yields a native one-evaluation generator with reported FID of 1.54 in latent space on class-conditional ImageNet at 256×256.",
+  "authors": [
+    "Mingyang Deng",
+    "He Li",
+    "Tianhong Li",
+    "Yilun Du",
+    "Kaiming He"
+  ],
+  "authorCount": 5,
+  "orgs": [
+    "MIT",
+    "Harvard University"
+  ],
+  "submitted": "2026-02-04",
+  "citations": 184,
+  "xLikes": 1277,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Oral",
+    "site": "Atlanta",
+    "url": "https://neurips.cc/virtual/2026/oral/154241"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2602.04770",
+  "arxivUrl": "https://arxiv.org/abs/2602.04770",
+  "images": [
+    {
+      "src": "assets/papers/generative-drifting-1.webp",
+      "caption": "Figure 3 : Evolution of the generated distribution. The generated distribution q q ( orange ) evolves toward a bimodal target p p ( blue ) across three initializations."
+    },
+    {
+      "src": "assets/papers/generative-drifting-2.webp",
+      "caption": "Figure 4 : Evolution of samples. We show generated points sampled at different training iterations, along with their loss values. The loss (whose value equals ‖ 𝐕 ‖ 2 \\|\\mathbf{V}\\|^{2} ) decreases as the distribution converges to the target (y-axis log-scale)."
+    },
+    {
+      "src": "assets/papers/generative-drifting-3.webp",
+      "caption": "Figure 5 : Effect of CFG scale α \\alpha . (a) : FID vs. α \\alpha . (b) : IS vs. α \\alpha . (c) : IS vs. FID. We show the L/2 (solid) and B/2 (dashed) models. Consistent with common observations in diffusion-/flow-based models, the CFG scale effectively trades off distributional coverage (as reflected by FID) against per-image quality (measured by IS). …"
+    }
+  ],
+  "inherits": [
+    "pixel-mean-flows"
+  ],
+  "abstract": "Generative modeling can be formulated as learning a mapping f such that its pushforward distribution matches the data distribution. The pushforward behavior can be carried out iteratively at inference time, e.g., in diffusion/flow-based models. In this paper, we propose Drifting Models, a new generative modeling paradigm that evolves the pushforward distribution during training and naturally admits one-step inference. We introduce a drifting field that governs the sample movement and achieves equilibrium when the distributions match. This leads to a training objective that allows the neural network optimizer to evolve the distribution. In experiments, our one-step generator achieves state-of-the-art one-step results on ImageNet 256x256, with FID 1.54 in latent space and 1.61 in pixel space. We hope that our work opens up new opportunities for high-quality one-step generation.",
+  "bibtex": "@misc{deng2026generative,\n  title={Generative Modeling via Drifting},\n  author={Mingyang Deng and He Li and Tianhong Li and Yilun Du and Kaiming He},\n  year={2026},\n  eprint={2602.04770},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2602.04770}\n}"
+}

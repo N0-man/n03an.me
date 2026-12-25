@@ -1,0 +1,64 @@
+{
+  "id": "vector-policy-opt",
+  "order": 19,
+  "arxivId": "2605.22817",
+  "title": "Vector Policy Optimization: Training for Diversity Improves Test-Time Search",
+  "shortTitle": "Vector Policy Opt.",
+  "category": "Reasoning and post-training",
+  "tags": [
+    "Reinforcement learning",
+    "Test-time compute",
+    "Multi-objective learning"
+  ],
+  "summary": "Rewarding sets of outputs that span different trade-offs produces more useful diversity for test-time search, especially as the search budget grows.",
+  "authors": [
+    "Ryan Bahlous-Boldi",
+    "Isha Puri",
+    "Idan Shenfeld",
+    "Akarsh Kumar",
+    "Mehul Damani",
+    "Sebastian Risi",
+    "Omar Khattab",
+    "Zhang-Wei Hong"
+  ],
+  "authorCount": 9,
+  "orgs": [
+    "Massachusetts Institute of Technology",
+    "Sakana AI (Japan)"
+  ],
+  "submitted": "2026-05-21",
+  "citations": 12,
+  "xLikes": 442,
+  "pdfPages": 32,
+  "conference": {
+    "name": "NeurIPS 2026",
+    "track": "Poster",
+    "site": "Sydney",
+    "url": "https://neurips.cc/virtual/2026/poster/155492"
+  },
+  "paperUrl": "https://www.alphaxiv.org/abs/2605.22817",
+  "arxivUrl": "https://arxiv.org/abs/2605.22817",
+  "images": [
+    {
+      "src": "assets/papers/vector-policy-opt-1.svg",
+      "caption": "Figure 1 : Vector Policy Optimization (VPO). When maximizing a scalar, GRPO sends all solutions to the same, potentially sub-optimal, solution. VPO simultaneously optimizes across different reward weightings, increasing the chance of finding a superior target solution. …"
+    },
+    {
+      "src": "assets/papers/vector-policy-opt-2.svg",
+      "caption": "Figure 2 : Overview of VPO. Given a prompt x x , the policy π θ \\pi_{\\theta} emits m m answers y 1 , … , y m y_{1},\\dots,y_{m} in one autoregressive chain, and each answer is scored with a reward vector r ⁡ ( x , y i ) ∈ ℝ d r(x,y_{i})\\in\\mathbb{R}^{d} . …"
+    },
+    {
+      "src": "assets/papers/vector-policy-opt-3.svg",
+      "caption": "Figure 3 : Test-time scaling on MuSiQue and EUREQA. Best@ k k on the GRPO training scalar as a function of k k . Scalar GRPO plateaus quickly, reflecting collapse of the candidate pool to near-duplicates, while VPO continues to extract value from additional samples."
+    },
+    {
+      "src": "assets/papers/vector-policy-opt-4.svg",
+      "caption": "Figure 4 : LiveCodeBench case study: VPO vs. scalar GRPO. (A) Pass@ k k on the full 279 279 -problem held-out split. GRPO is better at k = 1 k{=}1 , and VPO overtakes it as k k grows. (B) Best@ k k on the same split. VPO is above GRPO at every k k . …"
+    }
+  ],
+  "inherits": [
+    "maximum-likelihood-rl"
+  ],
+  "abstract": "Language models must now generalize out of the box to novel environments and work inside inference-scaling search procedures, such as AlphaEvolve, that select rollouts with a variety of task-specific reward functions. Unfortunately, the standard paradigm of LLM post-training optimizes a pre-specified scalar reward, often leading current LLMs to produce low-entropy response distributions and thus to struggle at displaying the diversity that inference-time search will require. We propose Vector Policy Optimization (VPO), an RL algorithm that explicitly trains policies to anticipate diverse downstream reward functions and to produce diverse solutions. VPO exploits that rewards are often vector-valued in practice, like per-test-case correctness in code generation or, say, multiple different user personas or reward models. VPO combines multi-answer prompting with a set-level reward to train the LLM to produce sets of solutions that specialize to different trade-offs in the vector reward space. Across four tasks, VPO matches or beats the strongest scalar RL baselines on test-time search (e.g. pass@k and best@k), with the gap widening as the search budget grows. For evolutionary search, VPO models unlock problems that GRPO models cannot solve at all. As test-time search becomes standard, diversity may need to become the default post-training objective.",
+  "bibtex": "@misc{bahlousboldi2026vector,\n  title={Vector Policy Optimization: Training for Diversity Improves Test-Time Search},\n  author={Ryan Bahlous-Boldi and Isha Puri and Idan Shenfeld and Akarsh Kumar and Mehul Damani and Sebastian Risi and Omar Khattab and Zhang-Wei Hong and Pulkit Agrawal},\n  year={2026},\n  eprint={2605.22817},\n  archivePrefix={arXiv},\n  url={https://arxiv.org/abs/2605.22817}\n}"
+}

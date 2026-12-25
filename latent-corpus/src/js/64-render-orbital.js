@@ -151,7 +151,7 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
     if (item.role === 'desc') color = '#22d3ee';
 
     ctx.save();
-    ctx.globalAlpha = item.role === 'peer' && !isHov ? 0.6 : 1.0;
+    ctx.globalAlpha = item.role === 'peer' && !isHov ? 0.78 : 1.0;
 
     if (isSun) {
       const pulse = 1 + Math.sin(animTime * 3.2) * 0.12;

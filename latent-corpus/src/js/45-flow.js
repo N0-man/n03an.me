@@ -6,6 +6,8 @@
      true  : every node big enough for its text is labelled (dimmed when not highlighted)
      false : the classic look - only the selected / hovered paper's lineage is labelled
    ============================================================ */
+// Opacity of nodes that are not part of the highlighted lineage (a plain alpha: costs nothing extra to draw)
+const DIM_NODE_ALPHA = 0.6;
 const PULSE_DIM = 'rgba(148, 163, 184, 0.62)';
 const AMBER_BRIGHT = 'rgba(245, 158, 11, 0.86)';
 const CYAN_BRIGHT = 'rgba(34, 211, 238, 0.86)';

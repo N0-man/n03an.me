@@ -177,7 +177,7 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
     const isDim = focusId && !isSel && !isHov && !isAnc && !isDesc;
 
     const dof = Math.max(0.3, Math.min(1.0, (item.depth - 0.35) / 0.8));
-    ctx.globalAlpha = isDim ? dof * 0.34 : dof;
+    ctx.globalAlpha = isDim ? dof * DIM_NODE_ALPHA : dof;
 
     let color = CAT_COLOR[p.category];
     if (isAnc) color = '#f59e0b';

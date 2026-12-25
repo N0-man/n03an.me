@@ -204,7 +204,7 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     if (isAnc) color = '#f59e0b';
     if (isDesc) color = '#22d3ee';
 
-    ctx.globalAlpha = isDim ? 0.38 : 1;
+    ctx.globalAlpha = isDim ? DIM_NODE_ALPHA : 1;
 
     if (isSel || isHov) {
       ctx.strokeStyle = isSel ? '#ffffff' : color;

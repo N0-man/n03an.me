@@ -2485,6 +2485,8 @@ function createLabelPlacer(reserved) {
      true  : every node big enough for its text is labelled (dimmed when not highlighted)
      false : the classic look - only the selected / hovered paper's lineage is labelled
    ============================================================ */
+// Opacity of nodes that are not part of the highlighted lineage (a plain alpha: costs nothing extra to draw)
+const DIM_NODE_ALPHA = 0.6;
 const PULSE_DIM = 'rgba(148, 163, 184, 0.62)';
 const AMBER_BRIGHT = 'rgba(245, 158, 11, 0.86)';
 const CYAN_BRIGHT = 'rgba(34, 211, 238, 0.86)';
@@ -2745,7 +2747,7 @@ function render3DNeural(visible, visibleIds, focusId, ancestors, descendants) {
     const isDim = focusId && !isSel && !isHov && !isAnc && !isDesc;
 
     const dof = Math.max(0.3, Math.min(1.0, (item.depth - 0.35) / 0.8));
-    ctx.globalAlpha = isDim ? dof * 0.34 : dof;
+    ctx.globalAlpha = isDim ? dof * DIM_NODE_ALPHA : dof;
 
     let color = CAT_COLOR[p.category];
     if (isAnc) color = '#f59e0b';
@@ -3069,7 +3071,7 @@ function render2DGraph(visible, visibleIds, focusId, ancestors, descendants) {
     if (isAnc) color = '#f59e0b';
     if (isDesc) color = '#22d3ee';
 
-    ctx.globalAlpha = isDim ? 0.38 : 1;
+    ctx.globalAlpha = isDim ? DIM_NODE_ALPHA : 1;
 
     if (isSel || isHov) {
       ctx.strokeStyle = isSel ? '#ffffff' : color;
@@ -3265,7 +3267,7 @@ function renderOrbitalWell(visible, visibleIds, focusId, ancestors, descendants)
     if (item.role === 'desc') color = '#22d3ee';
 
     ctx.save();
-    ctx.globalAlpha = item.role === 'peer' && !isHov ? 0.6 : 1.0;
+    ctx.globalAlpha = item.role === 'peer' && !isHov ? 0.78 : 1.0;
 
     if (isSun) {
       const pulse = 1 + Math.sin(animTime * 3.2) * 0.12;

@@ -57,17 +57,6 @@
   <br>
   <p><b style="font-size:1.3em">👋 If You're Still Reading </b></p>
   <p><b><em>Ciao!</em></b> You’re now legally obligated to judge my life choices 💡...</p>
-  <p>
-  ... Oh wait, BTW if you’re wondering 
-      <span class="token" style="color: black; background-color: #ffb3ba">2028</span>
-      <span class="token" style="color: black; background-color: #baffc9">374</span>
-      <span class="token" style="color: black; background-color: #ffdfba">1268</span>
-      <span class="token" style="color: black; background-color: #bae1ff">11478</span>
-      <span class="token" style="color: black; background-color: #baffc9">374</span>
-      <span class="token" style="color: black; background-color:rgb(114, 234, 255)">1903</span>
-      <span class="token" style="color: black; background-color:rgb(226, 152, 255)">13</span>
-      what this is, then <a href="https://www.youtube.com/watch?v=_waPvOwL9Z8">help yourself</a> ...
-    </p>
 </div>
 <!-- Self -->
 
@@ -393,7 +382,7 @@ h2 {
     to { transform: translateX(0); opacity: 1; }
 }
 
-a:hover {
+.qe-page__content a:hover {
   transform: scale(1.1);
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }

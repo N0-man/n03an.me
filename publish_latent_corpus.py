@@ -34,7 +34,7 @@ TOOLBAR = re.compile(
 
 ITEM = (
     '<li class="' + MARKER + '"><a href="{base}' + APP_DIR + '/" title="Latent Corpus">'
-    '<img src="{base}' + APP_DIR + '/' + LOGO + '" alt="" width="20" height="20">'
+    '<img src="{base}' + APP_DIR + '/' + LOGO + '" alt="" width="30" height="30">'
     "<span>Latent Corpus</span></a></li>"
 )
 

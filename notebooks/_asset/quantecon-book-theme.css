@@ -1877,17 +1877,17 @@ tt {
 .qe-toolbar__inner>ul>li.btn__latent-corpus a {
     align-items: center;
     display: flex;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
-    gap: 6px;
-    text-decoration: none;
+    gap: 7px;
+    text-decoration: none !important;
     white-space: nowrap
 }
 
 .qe-toolbar__inner>ul>li.btn__latent-corpus img {
     display: block;
-    height: 20px;
-    width: 20px
+    height: 30px;
+    width: 30px
 }
 
 @media (max-width:420px) {
@@ -3202,3 +3202,9 @@ dl.module .viewcode-link {
 }
 
 /*# sourceMappingURL=quantecon-book-theme.css.map*/
+/* Main page: no right-hand "On this page" list or "Powered by Jupyter Book" */
+.main-index .qe-page__toc-header,
+.main-index .qe-page__toc-nav ul,
+.main-index .qe-page__toc-nav .powered {
+    display: none
+}

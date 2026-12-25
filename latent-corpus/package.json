@@ -10,8 +10,9 @@
     "build": "node build.mjs",
     "validate": "node build.mjs --validate",
     "check": "node build.mjs --check",
-    "test": "node tests/behavior.mjs",
-    "verify": "node build.mjs && node build.mjs --check && ONLY=desktop node tests/behavior.mjs",
-    "verify:full": "node build.mjs && node build.mjs --check && node tests/behavior.mjs"
+    "test": "node tests/mobile-layout.mjs && node tests/behavior.mjs",
+    "verify": "node build.mjs && node build.mjs --check && node tests/mobile-layout.mjs && ONLY=desktop node tests/behavior.mjs",
+    "verify:full": "node build.mjs && node build.mjs --check && node tests/mobile-layout.mjs && node tests/behavior.mjs",
+    "test:mobile": "node tests/mobile-layout.mjs"
   }
 }

@@ -642,7 +642,12 @@ button { color: inherit; touch-action: manipulation; }
    by sliding the bottom HUD slightly left of centre. */
 .canvas-stage { container-type: inline-size; container-name: stage; }
 @container stage (max-width: 640px) {
-  .bottom-hud { left: calc(50% - 38px); max-width: calc(100% - 120px); }
+  /* centred in the space left of the avatar (avatar ~46px + margins ~22px) */
+  .bottom-hud { left: calc((100% - 68px) / 2); max-width: calc(100% - 84px); }
+}
+@container stage (max-width: 415px) {
+  .bottom-hud .hud-btn.amber .hud-label, .bottom-hud .hud-btn.cyan .hud-label { display: none; }
+  .bottom-hud .hud-btn.amber, .bottom-hud .hud-btn.cyan { font-size: 20px; padding: 0; width: 44px; }
 }
 
 /* 3D sliders popover (W axis + neuron drift): anchored under the "W · Drift" chip.
@@ -975,7 +980,7 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
 .figure-caption { font-size: 11px; line-height: 1.45; color: var(--text-muted); overflow-wrap: anywhere; margin-top: 8px; }
 .fig-count { margin-left: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); letter-spacing: 0; text-transform: none; }
 
-/* Figure carousel: native scroll-snap (swipe on touch, trackpad, buttons, dots, arrow keys) */
+/* Figure carousel: native scroll-snap (swipe on touch, trackpad, mouse drag, dots, arrow keys) - no buttons over the picture */
 .carousel { position: relative; }
 .car-track {
   display: flex;
@@ -992,29 +997,6 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
 .carousel.multi .figure-card { height: 230px; }
 .carousel.multi .figure-card img { height: 100%; max-height: none; object-fit: contain; }
 .carousel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-md); }
-.car-nav {
-  position: absolute;
-  top: calc(50% - 20px);
-  width: 30px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border-strong);
-  background: rgba(13, 17, 26, 0.82);
-  color: var(--text-primary);
-  font-size: 22px;
-  line-height: 1;
-  padding: 0 0 3px;
-  border-radius: 8px;
-  cursor: pointer;
-  z-index: 2;
-  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
-  transition: background 0.15s ease, opacity 0.15s ease;
-}
-.car-nav:hover { background: rgba(30, 41, 59, 0.95); }
-.car-nav.prev { left: 6px; }
-.car-nav.next { right: 6px; }
 .car-dots { display: flex; justify-content: center; gap: 7px; margin-top: 9px; }
 .car-dot {
   width: 7px; height: 7px; padding: 0;
@@ -1027,7 +1009,7 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
 }
 .car-dot::after { content: ''; position: absolute; inset: -8px; }   /* bigger tap target */
 .car-dot.active { background: var(--accent); transform: scale(1.25); }
-@media (pointer: coarse) { .car-nav { width: 38px; height: 44px; } .carousel.multi .figure-card { height: 210px; } }
+@media (pointer: coarse) { .carousel.multi .figure-card { height: 210px; } }
 
 .expand-btn {
   font-size: 10.5px;
@@ -1061,51 +1043,99 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
 .action-btn:hover { background: var(--bg-hover); border-color: var(--accent); }
 .action-btn.full { grid-column: span 2; font-family: var(--font-mono); font-size: 11.5px; }
 
-/* Figure Expand Modal */
-.modal-backdrop {
+/* Full-screen figure viewer: nothing but the picture. Swipe (touch/trackpad), drag (mouse) or arrow keys
+   for the other figures; the X, Esc or a tap on the dark area closes it. */
+.figure-viewer {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 11, 0.93);
-  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
+  z-index: 100;
   display: none;
+  background: #030509;          /* fully opaque: nothing ghosts through, and the graph below is not drawn while it is open */
+}
+.figure-viewer.open { display: block; }
+.fv-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pinch-zoom;
+  cursor: grab;
+}
+.fv-track::-webkit-scrollbar { display: none; }
+.fv-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
-  padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  /* room for the close button on top and the counter below, plus the notch / home-indicator areas */
+  padding: calc(54px + var(--sat)) calc(8px + var(--sar)) calc(40px + var(--sab)) calc(8px + var(--sal));
 }
-.modal-backdrop.open { display: flex; }
-.modal-box {
-  width: min(1100px, 100%);
-  max-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-}
-.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.modal-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-close {
-  flex-shrink: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+.fv-fig {
+  background: #fff;
   border-radius: 6px;
-  padding: 6px 12px;
-  cursor: pointer;
-  font-size: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  flex: none;
 }
-.modal-close:hover { color: var(--text-primary); }
-#modal-figure-container { overflow: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
-#modal-figure-container img { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; }
-#modal-figure-container .figure-caption { margin-top: 10px; font-size: 12px; }
+.fv-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fv-close {
+  position: absolute;
+  top: calc(8px + var(--sat));
+  right: calc(8px + var(--sar));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(20, 27, 41, 0.92);
+  color: #f1f5f9;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+.fv-close:hover { background: rgba(35, 46, 68, 0.96); }
+.fv-count {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10px + var(--sab));
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: rgba(20, 27, 41, 0.92);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+.fv-count.hidden { display: none; }
 
-.modal-stage { position: relative; }
-.modal-stage .car-nav { width: 40px; height: 52px; top: calc(50% - 26px); }
-.modal-stage .car-nav.prev { left: 8px; }
-.modal-stage .car-nav.next { right: 8px; }
+/* Landscape phones: height is the scarce resource, so the picture gets nearly all of it and the
+   counter moves to a corner instead of taking a band of its own. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fv-slide { padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal)); }
+  .fv-count { left: calc(10px + var(--sal)); transform: none; bottom: calc(10px + var(--sab)); }
+}
 
 /* ============================================================
    RESPONSIVE LAYOUT
@@ -1208,28 +1238,34 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   .search-input, .search-input:focus { width: 100%; height: 36px; font-size: 16px; }
   .search-kbd { display: none; }
 
+  /* Never clip or scroll sideways whatever the real font metrics / screen width are: if the controls do not
+     fit on one row they wrap onto a second one. */
   .hyperplane-pill {
     top: 8px; left: 8px; right: 8px;
     max-width: none;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow: visible;
+    justify-content: flex-start;
     gap: 6px;
     padding: 5px 8px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
-  .hyperplane-pill::-webkit-scrollbar { display: none; }
-  .hyperplane-pill > * { flex-shrink: 0; }
+  .hyperplane-pill > * { flex: 0 0 auto; min-width: 0; }
+  .hyperplane-pill .proj-btn { padding: 0 10px; }
+  .hyperplane-pill .ctrl-chip { padding: 0 10px; }
   .hyperplane-pill .long { display: none; }
   .hyperplane-pill .short { display: inline; }
   .w-control input[type="range"] { width: 64px; }
 
+  /* Bottom bar: every button has the same height, the same gap and the same inner padding, so the text
+     buttons (Parent / Child / Reset) and the symbol buttons (+ / -) are evenly spaced. */
   .bottom-hud {
     bottom: calc(12px + var(--sab));
-    gap: 2px;
-    padding: 4px 6px;
+    gap: 4px;
+    padding: 5px 8px;
   }
-  .hud-btn { padding: 0 10px; min-width: 44px; height: 44px; font-size: 13px; }
+  .hud-btn { padding: 0 12px; min-width: 44px; height: 44px; font-size: 13px; }
+  #hud-zoom-in, #hud-zoom-out { width: 44px; padding: 0; font-size: 20px; font-weight: 400; line-height: 1; }
+  .hud-sep { margin: 0 2px; }
   .hud-label { display: none; }
   .hud-short { display: inline; }
   .hud-btn.amber .hud-label, .hud-btn.cyan .hud-label { display: inline; font-size: 12px; }
@@ -1291,7 +1327,9 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   .segmented { padding: 2px; }
   .proj-btn { min-height: 44px; padding: 0 12px; font-size: 12px; }
   .ctrl-chip { min-height: 44px; padding: 0 12px; font-size: 12px; }
-  .hud-btn { min-height: 44px; min-width: 44px; font-size: 13px; }
+  .hud-btn { min-height: 44px; min-width: 44px; font-size: 13px; padding: 0 14px; }
+  #hud-zoom-in, #hud-zoom-out { width: 44px; padding: 0; font-size: 20px; font-weight: 400; line-height: 1; }
+  .bottom-hud { gap: 4px; }
   .cat-item { min-height: 44px; font-size: 13px; }
   .org-chip { min-height: 36px; font-size: 12px; padding: 0 12px; }
   .lineage-chip, .insp-org-badge { min-height: 36px; font-size: 12px; }
@@ -1299,7 +1337,6 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   .tab-btn { min-height: 40px; padding: 0 18px; font-size: 12.5px; }
   .action-btn { min-height: 44px; }
   .expand-btn { min-height: 36px; padding: 0 12px; font-size: 12px; }
-  .modal-close { min-height: 44px; }
   .year-slider-line input[type="range"], .w-control input[type="range"] { min-height: 32px; }
   .sheet-handle { height: 36px; }
   input, .search-input { font-size: 16px; }
@@ -1308,7 +1345,6 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
   .seg-btn { width: 42px; padding: 0; }
   .topbar { gap: 4px; }
   .icon-btn { width: 40px; height: 40px; }
-  .hud-btn.amber, .hud-btn.cyan { padding: 0 8px; }
 }
 @media (max-width: 359px) {
   .brand-mark { display: none; }
@@ -1553,15 +1589,11 @@ a.meta-chip.venue:hover { border-color: var(--amber); }
     </div>
   </div>
 
-  <!-- Figure expand modal -->
-  <div class="modal-backdrop" id="figure-modal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span class="modal-title" id="modal-title">Figure</span>
-        <button class="modal-close" id="modal-close">Close</button>
-      </div>
-      <div id="modal-figure-container"></div>
-    </div>
+  <!-- Full-screen figure viewer: only the picture, swipe left/right for the other figures -->
+  <div class="figure-viewer" id="figure-modal" role="dialog" aria-modal="true" aria-label="Figure viewer">
+    <div class="fv-track" id="fv-track"></div>
+    <button class="fv-close" id="modal-close" aria-label="Close figure viewer">✕</button>
+    <div class="fv-count" id="fv-count" aria-live="polite"></div>
   </div>
   <script>
 (function () {
@@ -3384,8 +3416,11 @@ function governor(rawDt, now) {
 }
 
 let lastFrameTs = 0;
+const figureViewerEl = document.getElementById('figure-modal');
 function loop(ts) {
   requestAnimationFrame(loop);
+  // the full-screen figure viewer is opaque and covers the graph: do not spend battery drawing it
+  if (figureViewerEl.classList.contains('open')) { lastFrameTs = ts; return; }
   const raw = lastFrameTs ? (ts - lastFrameTs) / 1000 : 1 / 60;
   lastFrameTs = ts;
   governor(raw, ts);
@@ -3708,24 +3743,116 @@ function renderSidebar() {
 const figIndexByPaper = new Map();
 let modalFigs = [];
 let modalIdx = 0;
+let modalOnIndex = null;     // tells the panel's carousel which figure the viewer ended on
 
-function renderFigureModal() {
-  const im = modalFigs[modalIdx];
-  const multi = modalFigs.length > 1;
-  document.getElementById('modal-title').textContent = `${modalTitle} — Figure${multi ? ` ${modalIdx + 1} / ${modalFigs.length}` : ''}`;
-  document.getElementById('modal-figure-container').innerHTML =
-    `<div class="modal-stage"><img src="${esc(im.src)}" alt="${esc(im.caption || modalTitle)}" />${multi ? '<button class="car-nav prev" id="modal-prev" aria-label="Previous figure">‹</button><button class="car-nav next" id="modal-next" aria-label="Next figure">›</button>' : ''}</div>${im.caption ? `<div class="figure-caption">${esc(im.caption)}</div>` : ''}`;
-  if (multi) {
-    document.getElementById('modal-prev').addEventListener('click', () => stepModalFigure(-1));
-    document.getElementById('modal-next').addEventListener('click', () => stepModalFigure(1));
-  }
+/* Mouse drag-to-scroll for a scroll-snap track (touch and trackpads already scroll natively).
+   Releases snap to the neighbouring slide when dragged far enough. Suppresses the click that
+   follows a drag so it does not open / close anything. */
+function enableMouseDrag(track, getIndex, snapTo) {
+  let drag = null;
+  let justDragged = false;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, sl: track.scrollLeft, idx: getIndex(), moved: false };
+    track.style.scrollSnapType = 'none';
+    track.style.cursor = 'grabbing';
+    try { track.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 4) drag.moved = true;
+    track.scrollLeft = drag.sl - dx;
+  });
+  const end = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, w = Math.max(1, track.clientWidth);
+    track.style.scrollSnapType = '';
+    track.style.cursor = '';
+    let i = drag.idx;
+    if (Math.abs(dx) > w * 0.12) i = drag.idx + (dx < 0 ? 1 : -1);
+    justDragged = drag.moved;
+    const wasDrag = drag.moved;
+    drag = null;
+    if (wasDrag) snapTo(Math.max(0, Math.min(track.children.length - 1, i)));
+    setTimeout(() => { justDragged = false; }, 0);
+  };
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+  track.addEventListener('click', e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
-let modalTitle = '';
+
+/* Full-screen figure viewer: just the image (nothing around it to shrink it), swipe / drag / arrow keys for
+   the next and previous figure, tap the dark area or the X to close. */
+const fvTrack = document.getElementById('fv-track');
+const fvCount = document.getElementById('fv-count');
+let fvTarget = null;         // slide a keyboard/programmatic scroll is heading to (ignore intermediate scroll events)
+let fvTimer = 0;
+
+// Each figure sits on a white sheet that is exactly as big as the picture, scaled to the largest size that fits.
+function fitFigureSlides() {
+  const cs = getComputedStyle(fvTrack.firstElementChild || fvTrack);
+  const availW = fvTrack.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = fvTrack.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  fvTrack.querySelectorAll('.fv-fig').forEach(box => {
+    const img = box.firstElementChild;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const k = Math.min(availW / img.naturalWidth, availH / img.naturalHeight, 4);
+    box.style.width = `${Math.floor(img.naturalWidth * k)}px`;
+    box.style.height = `${Math.floor(img.naturalHeight * k)}px`;
+  });
+}
+function setFigureIndex(i) {
+  modalIdx = i;
+  fvCount.textContent = `${i + 1} / ${modalFigs.length}`;
+  if (modalOnIndex) modalOnIndex(i);
+}
+function openFigureViewer(figs, startIdx, title, onIndex) {
+  modalFigs = figs;
+  modalOnIndex = onIndex || null;
+  fvTarget = null;
+  fvTrack.innerHTML = figs.map((im, i) =>
+    `<div class="fv-slide" data-i="${i}" role="group" aria-label="Figure ${i + 1} of ${figs.length}"><div class="fv-fig"><img src="${esc(im.src)}" alt="${esc(im.caption || title)}" draggable="false" /></div></div>`).join('');
+  fvCount.classList.toggle('hidden', figs.length < 2);
+  document.getElementById('figure-modal').classList.add('open');
+  fvTrack.scrollLeft = startIdx * fvTrack.clientWidth;
+  setFigureIndex(startIdx);
+  fvTrack.querySelectorAll('img').forEach(img => {
+    if (img.complete) return;
+    img.addEventListener('load', fitFigureSlides, { once: true });
+  });
+  fitFigureSlides();
+}
 function stepModalFigure(dir) {
-  if (modalFigs.length < 2) return;
-  modalIdx = (modalIdx + dir + modalFigs.length) % modalFigs.length;
-  renderFigureModal();
+  const n = modalFigs.length;
+  if (n < 2) return;
+  const i = (modalIdx + dir + n) % n;
+  fvTarget = i;
+  clearTimeout(fvTimer);
+  fvTimer = setTimeout(() => { fvTarget = null; }, 900);
+  fvTrack.scrollTo({ left: i * fvTrack.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  setFigureIndex(i);
 }
+fvTrack.addEventListener('scroll', () => {
+  const w = Math.max(1, fvTrack.clientWidth);
+  if (fvTarget !== null) {
+    if (Math.abs(fvTrack.scrollLeft - fvTarget * w) < 3) { fvTarget = null; clearTimeout(fvTimer); }
+    return;
+  }
+  const i = Math.round(fvTrack.scrollLeft / w);
+  if (i !== modalIdx && i >= 0 && i < modalFigs.length) setFigureIndex(i);
+}, { passive: true });
+fvTrack.addEventListener('pointerdown', () => { fvTarget = null; });
+fvTrack.addEventListener('wheel', () => { fvTarget = null; }, { passive: true });
+// tapping the dark area around the picture closes the viewer
+fvTrack.addEventListener('click', e => { if (!e.target.closest('.fv-fig')) closeModal(); });
+enableMouseDrag(fvTrack, () => modalIdx, i => stepModalFigure(i - modalIdx));
+// rotating the phone / resizing: refit, and stay on the same figure
+window.addEventListener('resize', () => {
+  if (!document.getElementById('figure-modal').classList.contains('open')) return;
+  fitFigureSlides();
+  fvTrack.scrollLeft = modalIdx * fvTrack.clientWidth;
+});
 
 function renderInspector() {
   // remember the figure currently on screen (read the live scroll position: a swipe's scroll event may not have been delivered yet)
@@ -3803,8 +3930,6 @@ function renderInspector() {
           ${figs.map((im, i) => `<div class="car-slide" data-i="${i}" role="group" aria-label="Figure ${i + 1} of ${figs.length}"><button class="figure-card" data-i="${i}" aria-label="Expand figure ${i + 1}"><img ${i === 0 ? 'id="figure-img"' : ''} src="${esc(im.src)}" alt="${esc(im.caption || p.title)}" ${i === 0 ? '' : 'loading="lazy"'} /></button></div>`).join('')}
         </div>
         ${figs.length > 1 ? `
-        <button class="car-nav prev" id="car-prev" aria-label="Previous figure">‹</button>
-        <button class="car-nav next" id="car-next" aria-label="Next figure">›</button>
         <div class="car-dots" id="car-dots">${figs.map((_, i) => `<button class="car-dot${i === figIdx ? ' active' : ''}" data-i="${i}" aria-label="Figure ${i + 1}"></button>`).join('')}</div>` : ''}
       </div>
       <div class="figure-caption" id="fig-caption">${figs[figIdx].caption ? esc(figs[figIdx].caption) : ''}</div>
@@ -3902,27 +4027,21 @@ function renderInspector() {
     track.addEventListener('pointerdown', release);
     track.addEventListener('wheel', release, { passive: true });
     if (figs.length > 1) {
-      document.getElementById('car-prev').addEventListener('click', () => goTo(cur - 1));
-      document.getElementById('car-next').addEventListener('click', () => goTo(cur + 1));
       dots.forEach(d => d.addEventListener('click', () => goTo(Number(d.dataset.i))));
       document.getElementById('fig-carousel').addEventListener('keydown', e => {
         if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1); }
       });
       if (figIdx) track.scrollLeft = figIdx * track.clientWidth;
+      // no arrow buttons over the picture: swipe / trackpad / dots / arrow keys, and drag with a mouse
+      enableMouseDrag(track, () => cur, i => goTo(i));
     }
     // a broken file must not leave an empty frame behind
     slides.forEach(sl => sl.querySelector('img').addEventListener('error', () => {
       if (slides.filter(x => x.isConnected).length <= 1) { section.style.display = 'none'; return; }
       sl.remove();
     }));
-    const openFigure = i => {
-      modalFigs = figs;
-      modalIdx = i;
-      modalTitle = p.shortTitle;
-      renderFigureModal();
-      document.getElementById('figure-modal').classList.add('open');
-    };
+    const openFigure = i => openFigureViewer(figs, i, p.shortTitle, k => { if (k !== cur && track.isConnected) goTo(k, false); });
     document.getElementById('btn-expand-figure').addEventListener('click', () => openFigure(cur));
     track.querySelectorAll('.figure-card').forEach(btn => btn.addEventListener('click', () => openFigure(Number(btn.dataset.i))));
   }
@@ -4289,7 +4408,6 @@ mMaxEl.addEventListener('input', () => {
 // Figure modal
 const modal = document.getElementById('figure-modal');
 document.getElementById('modal-close').addEventListener('click', closeModal);
-modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
 // Keyboard Shortcuts
 window.addEventListener('keydown', e => {

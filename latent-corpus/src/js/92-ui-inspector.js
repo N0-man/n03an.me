@@ -3,24 +3,116 @@
 const figIndexByPaper = new Map();
 let modalFigs = [];
 let modalIdx = 0;
+let modalOnIndex = null;     // tells the panel's carousel which figure the viewer ended on
 
-function renderFigureModal() {
-  const im = modalFigs[modalIdx];
-  const multi = modalFigs.length > 1;
-  document.getElementById('modal-title').textContent = `${modalTitle} — Figure${multi ? ` ${modalIdx + 1} / ${modalFigs.length}` : ''}`;
-  document.getElementById('modal-figure-container').innerHTML =
-    `<div class="modal-stage"><img src="${esc(im.src)}" alt="${esc(im.caption || modalTitle)}" />${multi ? '<button class="car-nav prev" id="modal-prev" aria-label="Previous figure">‹</button><button class="car-nav next" id="modal-next" aria-label="Next figure">›</button>' : ''}</div>${im.caption ? `<div class="figure-caption">${esc(im.caption)}</div>` : ''}`;
-  if (multi) {
-    document.getElementById('modal-prev').addEventListener('click', () => stepModalFigure(-1));
-    document.getElementById('modal-next').addEventListener('click', () => stepModalFigure(1));
-  }
+/* Mouse drag-to-scroll for a scroll-snap track (touch and trackpads already scroll natively).
+   Releases snap to the neighbouring slide when dragged far enough. Suppresses the click that
+   follows a drag so it does not open / close anything. */
+function enableMouseDrag(track, getIndex, snapTo) {
+  let drag = null;
+  let justDragged = false;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, sl: track.scrollLeft, idx: getIndex(), moved: false };
+    track.style.scrollSnapType = 'none';
+    track.style.cursor = 'grabbing';
+    try { track.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 4) drag.moved = true;
+    track.scrollLeft = drag.sl - dx;
+  });
+  const end = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, w = Math.max(1, track.clientWidth);
+    track.style.scrollSnapType = '';
+    track.style.cursor = '';
+    let i = drag.idx;
+    if (Math.abs(dx) > w * 0.12) i = drag.idx + (dx < 0 ? 1 : -1);
+    justDragged = drag.moved;
+    const wasDrag = drag.moved;
+    drag = null;
+    if (wasDrag) snapTo(Math.max(0, Math.min(track.children.length - 1, i)));
+    setTimeout(() => { justDragged = false; }, 0);
+  };
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+  track.addEventListener('click', e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
-let modalTitle = '';
+
+/* Full-screen figure viewer: just the image (nothing around it to shrink it), swipe / drag / arrow keys for
+   the next and previous figure, tap the dark area or the X to close. */
+const fvTrack = document.getElementById('fv-track');
+const fvCount = document.getElementById('fv-count');
+let fvTarget = null;         // slide a keyboard/programmatic scroll is heading to (ignore intermediate scroll events)
+let fvTimer = 0;
+
+// Each figure sits on a white sheet that is exactly as big as the picture, scaled to the largest size that fits.
+function fitFigureSlides() {
+  const cs = getComputedStyle(fvTrack.firstElementChild || fvTrack);
+  const availW = fvTrack.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = fvTrack.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  fvTrack.querySelectorAll('.fv-fig').forEach(box => {
+    const img = box.firstElementChild;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const k = Math.min(availW / img.naturalWidth, availH / img.naturalHeight, 4);
+    box.style.width = `${Math.floor(img.naturalWidth * k)}px`;
+    box.style.height = `${Math.floor(img.naturalHeight * k)}px`;
+  });
+}
+function setFigureIndex(i) {
+  modalIdx = i;
+  fvCount.textContent = `${i + 1} / ${modalFigs.length}`;
+  if (modalOnIndex) modalOnIndex(i);
+}
+function openFigureViewer(figs, startIdx, title, onIndex) {
+  modalFigs = figs;
+  modalOnIndex = onIndex || null;
+  fvTarget = null;
+  fvTrack.innerHTML = figs.map((im, i) =>
+    `<div class="fv-slide" data-i="${i}" role="group" aria-label="Figure ${i + 1} of ${figs.length}"><div class="fv-fig"><img src="${esc(im.src)}" alt="${esc(im.caption || title)}" draggable="false" /></div></div>`).join('');
+  fvCount.classList.toggle('hidden', figs.length < 2);
+  document.getElementById('figure-modal').classList.add('open');
+  fvTrack.scrollLeft = startIdx * fvTrack.clientWidth;
+  setFigureIndex(startIdx);
+  fvTrack.querySelectorAll('img').forEach(img => {
+    if (img.complete) return;
+    img.addEventListener('load', fitFigureSlides, { once: true });
+  });
+  fitFigureSlides();
+}
 function stepModalFigure(dir) {
-  if (modalFigs.length < 2) return;
-  modalIdx = (modalIdx + dir + modalFigs.length) % modalFigs.length;
-  renderFigureModal();
+  const n = modalFigs.length;
+  if (n < 2) return;
+  const i = (modalIdx + dir + n) % n;
+  fvTarget = i;
+  clearTimeout(fvTimer);
+  fvTimer = setTimeout(() => { fvTarget = null; }, 900);
+  fvTrack.scrollTo({ left: i * fvTrack.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  setFigureIndex(i);
 }
+fvTrack.addEventListener('scroll', () => {
+  const w = Math.max(1, fvTrack.clientWidth);
+  if (fvTarget !== null) {
+    if (Math.abs(fvTrack.scrollLeft - fvTarget * w) < 3) { fvTarget = null; clearTimeout(fvTimer); }
+    return;
+  }
+  const i = Math.round(fvTrack.scrollLeft / w);
+  if (i !== modalIdx && i >= 0 && i < modalFigs.length) setFigureIndex(i);
+}, { passive: true });
+fvTrack.addEventListener('pointerdown', () => { fvTarget = null; });
+fvTrack.addEventListener('wheel', () => { fvTarget = null; }, { passive: true });
+// tapping the dark area around the picture closes the viewer
+fvTrack.addEventListener('click', e => { if (!e.target.closest('.fv-fig')) closeModal(); });
+enableMouseDrag(fvTrack, () => modalIdx, i => stepModalFigure(i - modalIdx));
+// rotating the phone / resizing: refit, and stay on the same figure
+window.addEventListener('resize', () => {
+  if (!document.getElementById('figure-modal').classList.contains('open')) return;
+  fitFigureSlides();
+  fvTrack.scrollLeft = modalIdx * fvTrack.clientWidth;
+});
 
 function renderInspector() {
   // remember the figure currently on screen (read the live scroll position: a swipe's scroll event may not have been delivered yet)
@@ -98,8 +190,6 @@ function renderInspector() {
           ${figs.map((im, i) => `<div class="car-slide" data-i="${i}" role="group" aria-label="Figure ${i + 1} of ${figs.length}"><button class="figure-card" data-i="${i}" aria-label="Expand figure ${i + 1}"><img ${i === 0 ? 'id="figure-img"' : ''} src="${esc(im.src)}" alt="${esc(im.caption || p.title)}" ${i === 0 ? '' : 'loading="lazy"'} /></button></div>`).join('')}
         </div>
         ${figs.length > 1 ? `
-        <button class="car-nav prev" id="car-prev" aria-label="Previous figure">‹</button>
-        <button class="car-nav next" id="car-next" aria-label="Next figure">›</button>
         <div class="car-dots" id="car-dots">${figs.map((_, i) => `<button class="car-dot${i === figIdx ? ' active' : ''}" data-i="${i}" aria-label="Figure ${i + 1}"></button>`).join('')}</div>` : ''}
       </div>
       <div class="figure-caption" id="fig-caption">${figs[figIdx].caption ? esc(figs[figIdx].caption) : ''}</div>
@@ -197,27 +287,21 @@ function renderInspector() {
     track.addEventListener('pointerdown', release);
     track.addEventListener('wheel', release, { passive: true });
     if (figs.length > 1) {
-      document.getElementById('car-prev').addEventListener('click', () => goTo(cur - 1));
-      document.getElementById('car-next').addEventListener('click', () => goTo(cur + 1));
       dots.forEach(d => d.addEventListener('click', () => goTo(Number(d.dataset.i))));
       document.getElementById('fig-carousel').addEventListener('keydown', e => {
         if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1); }
       });
       if (figIdx) track.scrollLeft = figIdx * track.clientWidth;
+      // no arrow buttons over the picture: swipe / trackpad / dots / arrow keys, and drag with a mouse
+      enableMouseDrag(track, () => cur, i => goTo(i));
     }
     // a broken file must not leave an empty frame behind
     slides.forEach(sl => sl.querySelector('img').addEventListener('error', () => {
       if (slides.filter(x => x.isConnected).length <= 1) { section.style.display = 'none'; return; }
       sl.remove();
     }));
-    const openFigure = i => {
-      modalFigs = figs;
-      modalIdx = i;
-      modalTitle = p.shortTitle;
-      renderFigureModal();
-      document.getElementById('figure-modal').classList.add('open');
-    };
+    const openFigure = i => openFigureViewer(figs, i, p.shortTitle, k => { if (k !== cur && track.isConnected) goTo(k, false); });
     document.getElementById('btn-expand-figure').addEventListener('click', () => openFigure(cur));
     track.querySelectorAll('.figure-card').forEach(btn => btn.addEventListener('click', () => openFigure(Number(btn.dataset.i))));
   }

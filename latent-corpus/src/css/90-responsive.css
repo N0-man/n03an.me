@@ -99,28 +99,34 @@
   .search-input, .search-input:focus { width: 100%; height: 36px; font-size: 16px; }
   .search-kbd { display: none; }
 
+  /* Never clip or scroll sideways whatever the real font metrics / screen width are: if the controls do not
+     fit on one row they wrap onto a second one. */
   .hyperplane-pill {
     top: 8px; left: 8px; right: 8px;
     max-width: none;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow: visible;
+    justify-content: flex-start;
     gap: 6px;
     padding: 5px 8px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
-  .hyperplane-pill::-webkit-scrollbar { display: none; }
-  .hyperplane-pill > * { flex-shrink: 0; }
+  .hyperplane-pill > * { flex: 0 0 auto; min-width: 0; }
+  .hyperplane-pill .proj-btn { padding: 0 10px; }
+  .hyperplane-pill .ctrl-chip { padding: 0 10px; }
   .hyperplane-pill .long { display: none; }
   .hyperplane-pill .short { display: inline; }
   .w-control input[type="range"] { width: 64px; }
 
+  /* Bottom bar: every button has the same height, the same gap and the same inner padding, so the text
+     buttons (Parent / Child / Reset) and the symbol buttons (+ / -) are evenly spaced. */
   .bottom-hud {
     bottom: calc(12px + var(--sab));
-    gap: 2px;
-    padding: 4px 6px;
+    gap: 4px;
+    padding: 5px 8px;
   }
-  .hud-btn { padding: 0 10px; min-width: 44px; height: 44px; font-size: 13px; }
+  .hud-btn { padding: 0 12px; min-width: 44px; height: 44px; font-size: 13px; }
+  #hud-zoom-in, #hud-zoom-out { width: 44px; padding: 0; font-size: 20px; font-weight: 400; line-height: 1; }
+  .hud-sep { margin: 0 2px; }
   .hud-label { display: none; }
   .hud-short { display: inline; }
   .hud-btn.amber .hud-label, .hud-btn.cyan .hud-label { display: inline; font-size: 12px; }
@@ -182,7 +188,9 @@
   .segmented { padding: 2px; }
   .proj-btn { min-height: 44px; padding: 0 12px; font-size: 12px; }
   .ctrl-chip { min-height: 44px; padding: 0 12px; font-size: 12px; }
-  .hud-btn { min-height: 44px; min-width: 44px; font-size: 13px; }
+  .hud-btn { min-height: 44px; min-width: 44px; font-size: 13px; padding: 0 14px; }
+  #hud-zoom-in, #hud-zoom-out { width: 44px; padding: 0; font-size: 20px; font-weight: 400; line-height: 1; }
+  .bottom-hud { gap: 4px; }
   .cat-item { min-height: 44px; font-size: 13px; }
   .org-chip { min-height: 36px; font-size: 12px; padding: 0 12px; }
   .lineage-chip, .insp-org-badge { min-height: 36px; font-size: 12px; }
@@ -190,7 +198,6 @@
   .tab-btn { min-height: 40px; padding: 0 18px; font-size: 12.5px; }
   .action-btn { min-height: 44px; }
   .expand-btn { min-height: 36px; padding: 0 12px; font-size: 12px; }
-  .modal-close { min-height: 44px; }
   .year-slider-line input[type="range"], .w-control input[type="range"] { min-height: 32px; }
   .sheet-handle { height: 36px; }
   input, .search-input { font-size: 16px; }
@@ -199,7 +206,6 @@
   .seg-btn { width: 42px; padding: 0; }
   .topbar { gap: 4px; }
   .icon-btn { width: 40px; height: 40px; }
-  .hud-btn.amber, .hud-btn.cyan { padding: 0 8px; }
 }
 @media (max-width: 359px) {
   .brand-mark { display: none; }

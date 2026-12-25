@@ -84,6 +84,9 @@ async function scenario(win, doc, out, P, sleep) {
     return r;
   };
   const click = async (sel, ms = 150) => { $(sel).click(); await wait(ms); };
+  // scroll events are delivered on the browser's next rendering step, which can lag in headless Chrome:
+  // wait for the expected state instead of sleeping a fixed time
+  const until = async (fn, ms = 3000) => { for (let t = 0; t < ms && !fn(); t += 50) await wait(50); return fn(); };
 
   // (a) data + startup
   out.badge = $('#stats-badge').textContent;
@@ -519,16 +522,17 @@ async function scenario(win, doc, out, P, sleep) {
       out.content.emptyNote = ($('.md-empty') || {}).textContent || null;
       $('[data-tab="abstract"]').click();
     }
-    // figure carousel: every figure of a multi-figure paper, swipe/buttons/dots, modal navigation
+    // figure carousel: every figure of a multi-figure paper, swipe/dots, full-screen viewer
     if (P.multi) {
       win.__lc.select(P.multi.id); await wait(300);
       const q = s => doc.querySelectorAll(s);
-      const car = { slides: q('.car-slide').length, dots: q('#car-dots .car-dot').length, counter: ($('#fig-count') || {}).textContent, nav: !!$('#car-next') };
-      $('#car-next').click(); await wait(400);
+      const car = { slides: q('.car-slide').length, dots: q('#car-dots .car-dot').length, counter: ($('#fig-count') || {}).textContent, arrows: q('#fig-carousel .car-nav, #car-prev, #car-next').length };
+      $('#car-dots .car-dot[data-i="1"]').click(); await wait(400);          // the dots do the navigation (there are no arrow buttons)
       car.afterNext = { counter: $('#fig-count').textContent, caption: norm($('#fig-caption').textContent), activeDot: [...q('#car-dots .car-dot')].findIndex(d => d.classList.contains('active')) };
       const track = $('#car-track');
       track.dispatchEvent(new win.PointerEvent('pointerdown', { pointerId: 5, pointerType: 'touch', bubbles: true }));   // a real swipe starts with a touch
-      track.scrollLeft = track.clientWidth * (P.multi.n - 1); await wait(400);
+      track.scrollLeft = track.clientWidth * (P.multi.n - 1);
+      await until(() => $('#fig-count').textContent === `${P.multi.n} / ${P.multi.n}`);
       car.afterSwipe = $('#fig-count').textContent;
       const carEl = () => $('#fig-carousel'), trk = () => $('#car-track');
       const dbg = l => `${l}[${$('#fig-count').textContent} sl=${Math.round(trk().scrollLeft)} cw=${trk().clientWidth} lock=${carEl().dataset.lock || '-'} cur=${carEl().dataset.cur} pid=${carEl().dataset.pid}]`;
@@ -538,12 +542,26 @@ async function scenario(win, doc, out, P, sleep) {
       car.afterTabSwitch = $('#fig-count').textContent;
       car.trace = trace.join(' ');
       $('#btn-expand-figure').click(); await wait(100);
-      car.modal = { open: $('#figure-modal').classList.contains('open'), title: $('#modal-title').textContent, hasNav: !!$('#modal-next') };
-      const src0 = $('#modal-figure-container img').getAttribute('src');
+      // full-screen viewer: only the picture, swipeable, tied back to the panel's carousel
+      const fm = $('#figure-modal');
+      const vr = () => { const im = $('.fv-slide img'); const r = im.getBoundingClientRect(); return Math.max(r.width / win.innerWidth, r.height / win.innerHeight); };
+      car.modal = {
+        open: fm.classList.contains('open'),
+        slides: q('.fv-slide').length,
+        counter: $('#fv-count').textContent,
+        chrome: fm.querySelectorAll('.modal-box, .modal-head, .modal-title, .car-nav, .figure-caption').length,
+        fill: Math.round(vr() * 100)
+      };
       win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await wait(100);
-      car.modal.keyMoves = $('#modal-figure-container img').getAttribute('src') !== src0;
-      $('#modal-close').click(); await wait(100);
-      car.modal.closed = !$('#figure-modal').classList.contains('open');
+      car.modal.afterKey = $('#fv-count').textContent;
+      const ft = $('#fv-track');
+      ft.dispatchEvent(new win.PointerEvent('pointerdown', { pointerId: 6, pointerType: 'touch', bubbles: true }));
+      ft.scrollLeft = 0;
+      await until(() => $('#fv-count').textContent === `1 / ${P.multi.n}`);
+      car.modal.afterSwipe = $('#fv-count').textContent;
+      win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(150);
+      car.modal.closed = !fm.classList.contains('open');
+      car.modal.panelFollowed = $('#fig-count').textContent;                        // the panel shows the figure the viewer ended on
       out.content.carousel = car;
     }
     if (P.single) {
@@ -709,11 +727,12 @@ function evaluate(vp, out, content) {
     add('real paper figure loads', c.figure && c.figure.complete && c.figure.w > 0, JSON.stringify(c.figure));
     if (EXPECT.multi) {
       const m = EXPECT.multi, k = c.carousel || {};
-      add(`carousel: shows all ${m.n} figures of a multi-figure paper, with dots and arrows`, k.slides === m.n && k.dots === m.n && k.nav && k.counter === `1 / ${m.n}`, JSON.stringify(k));
-      add('carousel: next arrow moves to figure 2 (counter, dot, caption follow)', k.afterNext && k.afterNext.counter === `2 / ${m.n}` && k.afterNext.activeDot === 1 && k.afterNext.caption === m.captions[1], JSON.stringify(k.afterNext));
+      add(`carousel: shows all ${m.n} figures of a multi-figure paper, with dots and NO arrow buttons over the pictures`, k.slides === m.n && k.dots === m.n && k.arrows === 0 && k.counter === `1 / ${m.n}`, JSON.stringify(k));
+      add('carousel: clicking dot 2 moves to figure 2 (counter, dot, caption follow)', k.afterNext && k.afterNext.counter === `2 / ${m.n}` && k.afterNext.activeDot === 1 && k.afterNext.caption === m.captions[1], JSON.stringify(k.afterNext));
       add('carousel: swiping / scrolling reaches the last figure and the counter follows', k.afterSwipe === `${m.n} / ${m.n}`, String(k.afterSwipe));
       add('carousel: position survives switching Abstract/Overview', k.afterTabSwitch === `${m.n} / ${m.n}`, `${k.afterTabSwitch}  ${k.trace}`);
-      add('carousel: Expand opens the modal with arrows, arrow keys move between figures, closes', k.modal && k.modal.open && k.modal.hasNav && /\d \/ \d/.test(k.modal.title) && k.modal.keyMoves && k.modal.closed, JSON.stringify(k.modal));
+      add('expanded figure: a full-screen viewer with one slide per figure, nothing but the picture around it, filling the screen', k.modal && k.modal.open && k.modal.slides === m.n && k.modal.chrome === 0 && k.modal.fill >= 85, JSON.stringify(k.modal));
+      add('expanded figure: arrow keys and swiping move between figures, Esc closes, the panel follows', k.modal && k.modal.counter === `${m.n} / ${m.n}` && k.modal.afterKey === `${m.n - 1} / ${m.n}` && k.modal.afterSwipe === `1 / ${m.n}` && k.modal.closed && k.modal.panelFollowed === `1 / ${m.n}`, JSON.stringify(k.modal));
     }
     if (EXPECT.single) add('single-figure papers get no carousel controls', c.single && c.single.slides === 1 && !c.single.nav && !c.single.dots && c.single.figure, JSON.stringify(c.single));
     add('Overview tab renders markdown headings', !EXPECT.figure.hasHeading || c.overviewHeadings >= 1, String(c.overviewHeadings));

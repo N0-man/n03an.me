@@ -1,45 +1,93 @@
-/* Figure Expand Modal */
-.modal-backdrop {
+/* Full-screen figure viewer: nothing but the picture. Swipe (touch/trackpad), drag (mouse) or arrow keys
+   for the other figures; the X, Esc or a tap on the dark area closes it. */
+.figure-viewer {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 11, 0.93);
-  /* no backdrop-filter: Safari re-blurs it on every canvas frame */
+  z-index: 100;
   display: none;
+  background: #030509;          /* fully opaque: nothing ghosts through, and the graph below is not drawn while it is open */
+}
+.figure-viewer.open { display: block; }
+.fv-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pinch-zoom;
+  cursor: grab;
+}
+.fv-track::-webkit-scrollbar { display: none; }
+.fv-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
-  padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  /* room for the close button on top and the counter below, plus the notch / home-indicator areas */
+  padding: calc(54px + var(--sat)) calc(8px + var(--sar)) calc(40px + var(--sab)) calc(8px + var(--sal));
 }
-.modal-backdrop.open { display: flex; }
-.modal-box {
-  width: min(1100px, 100%);
-  max-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-}
-.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.modal-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-close {
-  flex-shrink: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+.fv-fig {
+  background: #fff;
   border-radius: 6px;
-  padding: 6px 12px;
-  cursor: pointer;
-  font-size: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  flex: none;
 }
-.modal-close:hover { color: var(--text-primary); }
-#modal-figure-container { overflow: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
-#modal-figure-container img { display: block; width: 100%; height: auto; background: #fff; border-radius: 8px; }
-#modal-figure-container .figure-caption { margin-top: 10px; font-size: 12px; }
+.fv-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fv-close {
+  position: absolute;
+  top: calc(8px + var(--sat));
+  right: calc(8px + var(--sar));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(20, 27, 41, 0.92);
+  color: #f1f5f9;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+.fv-close:hover { background: rgba(35, 46, 68, 0.96); }
+.fv-count {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10px + var(--sab));
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: rgba(20, 27, 41, 0.92);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+.fv-count.hidden { display: none; }
 
-.modal-stage { position: relative; }
-.modal-stage .car-nav { width: 40px; height: 52px; top: calc(50% - 26px); }
-.modal-stage .car-nav.prev { left: 8px; }
-.modal-stage .car-nav.next { right: 8px; }
+/* Landscape phones: height is the scarce resource, so the picture gets nearly all of it and the
+   counter moves to a corner instead of taking a band of its own. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .fv-slide { padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal)); }
+  .fv-count { left: calc(10px + var(--sal)); transform: none; bottom: calc(10px + var(--sab)); }
+}

@@ -85,7 +85,7 @@ npm run verify        # data changes: build + `--check` that dist/ matches + bro
 npm run verify:full   # UI changes (src/): the same, on all five viewport sizes - iPhone x2, iPad x2, desktop (~15 min)
 ```
 
-The browser test covers the four views, touch, the carousel, the labels toggle, the W / Drift panel, orbital peers, the avatar and the phone/iPad/desktop layouts.
+The gate runs two tests. `tests/mobile-layout.mjs` emulates real **touch** iPhones and iPads (iPhone 17 Pro Max, 16, SE, landscape, iPad portrait/landscape) and checks that the top and bottom control bars never clip or scroll sideways and are evenly spaced, the figure carousel has no buttons over the pictures, and the expanded figure is just the picture, filling the screen and swipeable. `tests/behavior.mjs` covers the four views, touch gestures, the carousel, the labels toggle, the W / Drift panel, orbital peers, the avatar and the phone/iPad/desktop layouts.
 
 ### 4. Other everyday requests
 

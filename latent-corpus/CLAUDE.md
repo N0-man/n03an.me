@@ -30,3 +30,9 @@ Optional: `tags`, `summary`, `xLikes`, `pdfPages`, `conference {name, track, sit
 - **No `backdrop-filter`, `filter: blur`, `mix-blend-mode` or mask on anything over the animating canvas** (Safari re-computes them every frame). Panels are near-opaque instead; the avatar's tinted disc is baked into the PNG (`tools/make-avatar.py`).
 - Do not force layout every frame (`getBoundingClientRect` etc.): `computeOverlays()` is cached and invalidated by resize/class changes.
 - Pixel count is the biggest cost. The adaptive governor (`70-loop.js`) steps down density 2 -> 1.5 -> 1 (and drops star dust / dim glows, never the link pulses) when frames stay slow. It is disabled in tests (`window.__LC_NO_GOVERNOR`).
+
+## Layout rules for phones and tablets (learned the hard way)
+- **Test touch devices as touch devices.** `(pointer: coarse)` enlarges buttons/padding; a mouse-driven browser test never sees that. `tests/mobile-layout.mjs` emulates real touch iPhones/iPads over the DevTools protocol - run it for any CSS change (it is part of `npm run verify`).
+- **Control bars must not depend on exact font widths.** No `overflow-x: auto` scrollers: the top bar wraps instead, the bottom bar switches Parent/Child to arrow-only buttons below a stage width of ~415px. Every bottom-bar button shares one height, gap and padding system.
+- **Figures:** the panel carousel has NO buttons over the pictures (swipe, dots, arrow keys, mouse drag). "Expand" opens a full-screen viewer that shows only the picture (white sheet sized to the figure, scaled to fill the screen), swipe / drag / arrow keys for the other figures, X / Esc / tap on the dark area to close. The graph is not drawn while the viewer is open.
+

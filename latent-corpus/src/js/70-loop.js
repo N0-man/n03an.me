@@ -48,8 +48,11 @@ function governor(rawDt, now) {
 }
 
 let lastFrameTs = 0;
+const figureViewerEl = document.getElementById('figure-modal');
 function loop(ts) {
   requestAnimationFrame(loop);
+  // the full-screen figure viewer is opaque and covers the graph: do not spend battery drawing it
+  if (figureViewerEl.classList.contains('open')) { lastFrameTs = ts; return; }
   const raw = lastFrameTs ? (ts - lastFrameTs) / 1000 : 1 / 60;
   lastFrameTs = ts;
   governor(raw, ts);

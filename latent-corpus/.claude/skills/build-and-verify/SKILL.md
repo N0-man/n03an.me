@@ -17,7 +17,8 @@ npm run verify:full   # UI / src changes: the same, but all five viewport sizes 
 ```bash
 node build.mjs                          # validates data/ (schema, lineage, images), writes dist/latent_corpus.html + dist/assets/
 node build.mjs --check                  # fails if dist/ differs from a fresh build (stale dist / non-determinism)
-ONLY=desktop node tests/behavior.mjs    # headless Chrome: views paint, touch, tabs, carousel, labels, W/Drift panel, orbital peers, no overflow
+node tests/mobile-layout.mjs            # real TOUCH iPhones/iPads (pointer: coarse): control bars, figure viewer, no sideways scroll
+ONLY=desktop node tests/behavior.mjs    # headless Chrome: views paint, touch gestures, tabs, carousel, labels, W/Drift panel, orbital peers, no overflow
 ```
 
 (`node build.mjs --validate` alone checks the data in about a second and writes nothing.)

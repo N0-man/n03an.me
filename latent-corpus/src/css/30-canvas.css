@@ -219,7 +219,12 @@
    by sliding the bottom HUD slightly left of centre. */
 .canvas-stage { container-type: inline-size; container-name: stage; }
 @container stage (max-width: 640px) {
-  .bottom-hud { left: calc(50% - 38px); max-width: calc(100% - 120px); }
+  /* centred in the space left of the avatar (avatar ~46px + margins ~22px) */
+  .bottom-hud { left: calc((100% - 68px) / 2); max-width: calc(100% - 84px); }
+}
+@container stage (max-width: 415px) {
+  .bottom-hud .hud-btn.amber .hud-label, .bottom-hud .hud-btn.cyan .hud-label { display: none; }
+  .bottom-hud .hud-btn.amber, .bottom-hud .hud-btn.cyan { font-size: 20px; padding: 0; width: 44px; }
 }
 
 /* 3D sliders popover (W axis + neuron drift): anchored under the "W · Drift" chip.

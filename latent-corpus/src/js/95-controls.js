@@ -223,7 +223,6 @@ mMaxEl.addEventListener('input', () => {
 // Figure modal
 const modal = document.getElementById('figure-modal');
 document.getElementById('modal-close').addEventListener('click', closeModal);
-modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
 // Keyboard Shortcuts
 window.addEventListener('keydown', e => {

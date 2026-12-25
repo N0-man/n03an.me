@@ -56,7 +56,7 @@
 
   <br>
   <p><b style="font-size:1.3em">👋 If You're Still Reading </b></p>
-  <p><b><em>Ciao!</em></b> You’re now legally obligated to judge my life choices 💡...</p> and if it matterrrs, a lot of the code on this site was written back in the days when humans would still waste their time writing code by hand and "Claude Code" was not even a thing...
+  <p><b><em>Ciao!</em></b> You’re now legally obligated to judge my life choices 💡...</p> and if it matterrrs, a lot of the code on this site was written back in the days when humans would still waste their time writing code by hand and "Claude Code" was not even a thing... <span style="font-size:0.8em">this line was added by claude when it became a thing ;)</span>
 </div>
 <!-- Self -->
 

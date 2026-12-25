@@ -43,7 +43,7 @@
 <br>
   <p><b style="font-size:1.1em">Once Upon a Time...🖋️</b> Math and I had a toxic relationship because it always seemed so unnecessarily complicated and irrelevant beyond day-to-day simple arithmetic. Having a masters in Computer Science, it only tells me that our education system is great at teaching you to nod at concepts you’ll <em>"totally use someday"... somewhere... for something... 🤷 you cant imagine while studying</em></p>
 
-  <p><b style="font-size:1.1em">then ChatGPT 🤖 happened to most of us after Corona 🦠</b>, and the term “TOKENS” were in most human neurons. My tech ego took a hit, purely out of frustration of not understanding what does it mean AND how the heck ChatGPT is able to respond like a confident super human? I dove down the rabbit hole 🐇 of understanding its internals, <span style="color: #2b6cb0">~*~which led to my first positive attraction to Math❣️~*~</span> when I wrote my first <a href="https://n03an.me/Neural_Networks.html">tiny Neural Network</a>  as part of  an assignment in MIT DeepLearning <a href="https://courses.edx.org/certificates/27f8bff770cd44b59e1624a0fdf0942d">MicroMaster program</a>…</p>
+  <p><b style="font-size:1.1em">then ChatGPT 🤖 happened to most of us after Corona 🦠</b>, and the term “TOKENS” were in most human neurons. My engineering ego felt hooort and fuuuurstrated of not being able to understand how ChatGPT and transformer models work... leading me to self doubt that if I dont understand this, then what all I dont understand in AI??? This got me drowning in the rabbit hole 🐇 of tyring to explore "stuff" from first principles, <span style="color: #2b6cb0">~*~which led to my first positive attraction to Math❣️~*~</span> when I wrote a <a href="https://n03an.me/Neural_Networks.html">tiny Neural Network</a>  as part of  an assignment in MIT DeepLearning <a href="https://courses.edx.org/certificates/27f8bff770cd44b59e1624a0fdf0942d">MicroMaster program</a>…</p>
 
   <br>
   <br>
@@ -56,7 +56,7 @@
 
   <br>
   <p><b style="font-size:1.3em">👋 If You're Still Reading </b></p>
-  <p><b><em>Ciao!</em></b> You’re now legally obligated to judge my life choices 💡...</p>
+  <p><b><em>Ciao!</em></b> You’re now legally obligated to judge my life choices 💡...</p> and if it matterrrs, a lot of the code on this site was written back in the days when humans would still waste their time writing code by hand and "Claude Code" was not even a thing...
 </div>
 <!-- Self -->
 
